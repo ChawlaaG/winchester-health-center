@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-11-11 19:45:00  
+> **Last Updated**: 2026-12-05 01:47:00  
 > **Status**: Active / In Production  
 
 ---
@@ -19,6 +19,7 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 
 ## 🏗️ 3. Architecture & Key Files
 - `index.html`: Public-facing website, booking form, dynamic clinic settings hydrator, real-time slot availability blocker & full day closure detection
+- `deploy.json`: Safe-deploy production manifest locking deployment of `index.html` to `winchestertravelcentre.co.uk`
 - `admin/manifest.json`: Web App Manifest defining standalone mobile app configuration, icons, theme colors & app shortcuts
 - `admin/sw.js`: Service Worker handling PWA shell caching, offline fallback, and native push notification delivery & tap focus
 - `admin/icons/`: High-resolution application icons (192x192, 512x512, maskable 512x512, Apple Touch Icon 180x180, Favicon 32x32)
@@ -38,6 +39,19 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-05 01:47:00 - Footer Compliance Update: Active GPhC Registration Number & Safe-Deploy Manifest
+- **Goal / Request**: Replace the `[GPhC Reg No.]` footer placeholder in `index.html` with active GPhC registration number `9013225` (leaving `[ICO Reg No.]` untouched for now), add a `deploy.json` manifest per `safe-hosting-deployment.md`, commit to `origin master`, and deploy `index.html` to Hostinger production.
+- **What Was Done**:
+  - Updated [`index.html`](file:///f:/Client%20Projects/Winchester%20Health%20Center/index.html) line 1104 to display GPhC registration number `9013225` while preserving the `https://www.pharmacyregulation.org/registers/pharmacy` link and removing the placeholder comment; left `[ICO Reg No.]` on line 1105 untouched.
+  - Created [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json) scoping production deployment to `winchestertravelcentre.co.uk` (`files: ["index.html"]`).
+- **Files Modified / Created**:
+  - [`index.html`](file:///f:/Client%20Projects/Winchester%20Health%20Center/index.html)
+  - [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+- **Next Steps / Pending Tasks**: Replace `[ICO Reg No.]` on line 1105 once the active ICO registration number is confirmed.
+
+---
 
 ### 📅 2026-11-11 19:45:00 - Admin Portal: Interactive Service Editing & Dynamic AJAX Updates
 - **Goal / Request**: Add the capability for clinical and administrative staff to edit or reassign the service of an existing booking directly within the Admin Portal (`admin/index.php` and `admin/update_booking.php`).

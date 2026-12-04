@@ -1,0 +1,19 @@
+{
+  "projectId": "Winchester Health Center",
+  "targetDomain": "winchestertravelcentre.co.uk",
+  "environment": "production",
+  "files": [
+    "index.html"
+  ],
+  "exclude": [
+    ".git*",
+    "node_modules*",
+    "*.py",
+    "*.bat",
+    "*.ps1",
+    "*.md",
+    ".env*",
+    "deploy.json"
+  ],
+  "postDeployCommands": []
+}
