@@ -3,7 +3,10 @@
   "targetDomain": "winchestertravelcentre.co.uk",
   "environment": "production",
   "files": [
-    "index.html"
+    "index.html",
+    "admin/index.php",
+    "admin/update_booking.php",
+    "admin/dashboard_preview.html"
   ],
   "exclude": [
     ".git*",

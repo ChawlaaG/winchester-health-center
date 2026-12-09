@@ -2252,8 +2252,15 @@ foreach ($uniqueServices as $legacySrv) {
           </div>
         </div>
         <div>
-          <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Email / DOB</span>
-          <div style="font-size: 0.85rem; color: var(--text-main);" id="detail_email_dob"></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Email &amp; DOB</span>
+            <span id="detail_email_badge" style="font-size: 0.7rem; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 1px 6px; border-radius: 4px; display: none;">Saved!</span>
+          </div>
+          <div style="display: flex; gap: 0.4rem; align-items: center;">
+            <input type="email" id="detail_email_input" class="form-input-field" style="padding: 0.38rem 0.5rem; font-size: 0.85rem; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; background: #fff; flex: 1; color: var(--text-dark); min-width: 0;" placeholder="e.g. patient@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();updateActiveBookingEmail();}">
+            <button type="button" id="btn_update_detail_email" onclick="updateActiveBookingEmail()" style="background:#0d9488;color:#fff;border:none;border-radius:6px;padding:0.42rem 0.65rem;font-size:0.75rem;cursor:pointer;font-weight:700;white-space:nowrap;transition:background 0.2s;" title="Save patient email">💾 Save</button>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;" id="detail_email_dob"></div>
         </div>
       </div>
 
@@ -2627,11 +2634,16 @@ foreach ($uniqueServices as $legacySrv) {
       <div class="form-group-item" id="reschedule_notify_wrapper" style="background:#f8fafc;padding:0.75rem 1rem;border-radius:6px;border:1px solid #e2e8f0;">
         <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin: 0; font-size: 0.85rem; font-weight: 600; color: #1e293b;">
           <input type="checkbox" id="reschedule_notify_customer" checked style="margin-top: 0.15rem; width: 16px; height: 16px; accent-color: #0d9488;">
-          <div>
+          <div style="flex: 1; min-width: 0;">
             <div>Notify patient of revised date/time via email</div>
-            <span style="font-size: 0.75rem; font-weight: 400; color: #64748b;" id="reschedule_patient_email_display">Sending to: patient@example.com</span>
+            <span style="font-size: 0.75rem; font-weight: 400; color: #64748b; display: block;" id="reschedule_patient_email_display">Sending to: patient@example.com</span>
           </div>
         </label>
+        <div id="reschedule_missing_email_box" style="display:none;margin-top:0.65rem;padding-top:0.65rem;border-top:1px dashed #cbd5e1;">
+          <label for="reschedule_email_input" style="display:block;font-size:0.75rem;font-weight:700;color:#334155;margin-bottom:0.3rem;">Patient Email Address</label>
+          <input type="email" id="reschedule_email_input" class="form-input-field" placeholder="e.g. patient@example.com" oninput="handleRescheduleEmailInput(this.value)" style="background:#fff;">
+          <span id="reschedule_email_helper" style="font-size:0.73rem;color:#64748b;display:block;margin-top:0.25rem;">Enter an email address to save it to this booking and send the reschedule notification.</span>
+        </div>
       </div>
 
       <div class="modal-actions-row" style="margin-top: 1.25rem;">
@@ -3868,8 +3880,13 @@ foreach ($uniqueServices as $legacySrv) {
       phoneLink.href = 'tel:' + (b.phone || '');
       phoneLink.innerText = b.phone || '';
 
-      const dobStr = b.dob ? `DOB: ${new Date(b.dob).toLocaleDateString('en-GB')}` : '';
-      document.getElementById('detail_email_dob').innerText = (b.email || 'No email') + (dobStr ? ` | ${dobStr}` : '');
+      const emailInput = document.getElementById('detail_email_input');
+      if (emailInput) emailInput.value = b.email || '';
+      const emailBadge = document.getElementById('detail_email_badge');
+      if (emailBadge) emailBadge.style.display = 'none';
+
+      const dobStr = b.dob ? `DOB: ${new Date(b.dob).toLocaleDateString('en-GB')}` : 'DOB: Not provided';
+      document.getElementById('detail_email_dob').innerText = dobStr;
       document.getElementById('detail_patient_notes').innerText = b.notes || 'None entered.';
       document.getElementById('detail_admin_notes').value = b.admin_notes || '';
 
@@ -4033,6 +4050,69 @@ foreach ($uniqueServices as $legacySrv) {
       }, 3500);
     }
 
+    async function updateActiveBookingEmail() {
+      if (!selectedBookingId) return;
+      const b = allBookings.find(item => item.id == selectedBookingId);
+      if (!b) return;
+
+      const inputEl = document.getElementById('detail_email_input');
+      const btnEl = document.getElementById('btn_update_detail_email');
+      const badgeEl = document.getElementById('detail_email_badge');
+      const newEmail = inputEl ? inputEl.value.trim() : '';
+
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        showAdminToast('Please enter a valid patient email address.', 'error');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      if (newEmail === (b.email || '').trim()) {
+        showAdminToast('Email is already set to: ' + newEmail, 'info');
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = 'Saving...';
+      }
+
+      try {
+        const res = await callAdminApi({
+          action: 'update_email',
+          booking_id: selectedBookingId,
+          id: selectedBookingId,
+          email: newEmail
+        });
+
+        if (res && res.success) {
+          b.email = res.email || newEmail;
+
+          if (badgeEl) {
+            badgeEl.innerText = 'Saved! ✅';
+            badgeEl.style.display = 'inline';
+            setTimeout(() => { badgeEl.style.display = 'none'; }, 3000);
+          }
+
+          applyAllFilters();
+          if (typeof renderOrdersQueue === 'function') renderOrdersQueue();
+          if (typeof updateOrdersCounters === 'function') updateOrdersCounters();
+          if (currentActiveNav === 'patients' && typeof renderPatientsDirectory === 'function') renderPatientsDirectory();
+
+          showAdminToast(`Patient email saved (${b.email})! ✅`, 'success');
+        } else {
+          showAdminToast((res && res.message) ? res.message : 'Failed to update patient email.', 'error');
+        }
+      } catch (err) {
+        console.error('Email update error:', err);
+        showAdminToast(err.message || 'Error updating patient email.', 'error');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerText = '💾 Save';
+        }
+      }
+    }
+
     async function saveActiveDetailNotes() {
       if (!selectedBookingId) return;
       const notesVal = document.getElementById('detail_admin_notes').value;
@@ -4160,19 +4240,63 @@ foreach ($uniqueServices as $legacySrv) {
       // Check customer email status
       const notifyCheckbox = document.getElementById('reschedule_notify_customer');
       const emailDisplay = document.getElementById('reschedule_patient_email_display');
+      const missingEmailBox = document.getElementById('reschedule_missing_email_box');
+      const emailInput = document.getElementById('reschedule_email_input');
+      const emailHelper = document.getElementById('reschedule_email_helper');
+
+      if (emailInput) emailInput.value = '';
+      if (emailHelper) {
+        emailHelper.innerText = 'Enter an email address to save it to this booking and send the reschedule notification.';
+        emailHelper.style.color = '#64748b';
+      }
+
       if (b.email && b.email.trim()) {
         notifyCheckbox.checked = true;
         notifyCheckbox.disabled = false;
+        emailDisplay.style.display = 'block';
         emailDisplay.innerText = `Will send notification to: ${b.email}`;
         emailDisplay.style.color = '#0f766e';
+        if (missingEmailBox) missingEmailBox.style.display = 'none';
       } else {
         notifyCheckbox.checked = false;
         notifyCheckbox.disabled = true;
-        emailDisplay.innerText = `⚠️ No email address recorded for this patient.`;
-        emailDisplay.style.color = '#b45309';
+        emailDisplay.style.display = 'none';
+        if (missingEmailBox) missingEmailBox.style.display = 'block';
       }
 
       document.getElementById('rescheduleModal').classList.add('show');
+    }
+
+    function handleRescheduleEmailInput(val) {
+      const notifyCheckbox = document.getElementById('reschedule_notify_customer');
+      const emailHelper = document.getElementById('reschedule_email_helper');
+      if (!notifyCheckbox) return;
+
+      const trimmed = (val || '').trim();
+      const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+
+      if (isValid) {
+        if (notifyCheckbox.disabled) {
+          notifyCheckbox.disabled = false;
+          notifyCheckbox.checked = true;
+        }
+        if (emailHelper) {
+          emailHelper.innerText = 'Valid email — ready to save to this booking and notify patient.';
+          emailHelper.style.color = '#0f766e';
+        }
+      } else {
+        notifyCheckbox.checked = false;
+        notifyCheckbox.disabled = true;
+        if (emailHelper) {
+          if (trimmed.length > 0) {
+            emailHelper.innerText = 'Enter a valid email address (e.g. patient@example.com) to enable notification.';
+            emailHelper.style.color = '#b45309';
+          } else {
+            emailHelper.innerText = 'Enter an email address to save it to this booking and send the reschedule notification.';
+            emailHelper.style.color = '#64748b';
+          }
+        }
+      }
     }
 
     async function submitReschedule() {
@@ -4181,6 +4305,9 @@ foreach ($uniqueServices as $legacySrv) {
       const newDateVal = document.getElementById('reschedule_datetime').value;
       const reasonVal = document.getElementById('reschedule_reason').value.trim();
       const notifyVal = document.getElementById('reschedule_notify_customer').checked;
+      const missingEmailBox = document.getElementById('reschedule_missing_email_box');
+      const emailInputEl = document.getElementById('reschedule_email_input');
+      const enteredEmail = (missingEmailBox && missingEmailBox.style.display !== 'none' && emailInputEl) ? emailInputEl.value.trim() : '';
       const errDiv = document.getElementById('reschedule_modal_error');
       const btn = document.getElementById('btn_submit_reschedule');
 
@@ -4191,17 +4318,28 @@ foreach ($uniqueServices as $legacySrv) {
         return;
       }
 
+      if (enteredEmail !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail)) {
+        errDiv.innerText = 'Please enter a valid patient email address (e.g. patient@example.com).';
+        errDiv.style.display = 'block';
+        return;
+      }
+
       btn.disabled = true;
       btn.innerText = 'Rescheduling & Notifying...';
 
       try {
-        const data = await callAdminApi({
+        const payload = {
           action: 'reschedule',
           id: activeRescheduleId,
           preferred_date: newDateVal,
           reschedule_reason: reasonVal,
           notify_customer: notifyVal
-        });
+        };
+        if (enteredEmail !== '') {
+          payload.email = enteredEmail;
+        }
+
+        const data = await callAdminApi(payload);
 
         if (data.success) {
           const b = allBookings.find(item => item.id == activeRescheduleId);
@@ -4209,18 +4347,24 @@ foreach ($uniqueServices as $legacySrv) {
             b.preferred_date = data.preferred_date;
             if (data.admin_notes) b.admin_notes = data.admin_notes;
             if (data.status) b.status = data.status;
+            if (data.email || enteredEmail) b.email = data.email || enteredEmail;
           }
 
           // If detail modal is open for this booking, update its fields
           if (selectedBookingId == activeRescheduleId) {
             document.getElementById('detail_datetime').innerText = new Date(data.preferred_date.replace(' ', 'T')).toLocaleString('en-GB');
             document.getElementById('detail_admin_notes').value = data.admin_notes || '';
+            const detailEmailInput = document.getElementById('detail_email_input');
+            if (detailEmailInput && (data.email || enteredEmail)) {
+              detailEmailInput.value = data.email || enteredEmail;
+            }
           }
 
           closeModal('rescheduleModal');
           applyAllFilters();
           renderOrdersQueue();
           updateOrdersCounters();
+          if (currentActiveNav === 'patients' && typeof renderPatientsDirectory === 'function') renderPatientsDirectory();
 
           alert(data.message || 'Appointment rescheduled successfully!');
         } else {

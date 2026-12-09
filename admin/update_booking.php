@@ -712,6 +712,45 @@ try {
     }
 
     // ══════════════════════════════════════════════════════════════
+    // ACTION: UPDATE PATIENT EMAIL ADDRESS
+    // ══════════════════════════════════════════════════════════════
+    elseif ($action === 'update_email') {
+        $email = trim((string)($data['email'] ?? ''));
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            clean_json_output([
+                'success' => false,
+                'message' => 'Please enter a valid patient email address (e.g. patient@example.com).'
+            ]);
+        }
+
+        // Verify booking exists
+        $checkStmt = $pdo->prepare("SELECT id FROM bookings WHERE id = ?");
+        $checkStmt->execute([$id]);
+        if (!$checkStmt->fetch(PDO::FETCH_ASSOC)) {
+            clean_json_output([
+                'success' => false,
+                'message' => 'Booking record not found.'
+            ]);
+        }
+
+        $stmt = $pdo->prepare("UPDATE bookings SET email = :email WHERE id = :id");
+        $result = $stmt->execute([':email' => $email, ':id' => $id]);
+
+        if ($result) {
+            clean_json_output([
+                'success' => true,
+                'message' => 'Patient email updated.',
+                'booking_id' => $id,
+                'email' => $email
+            ]);
+        } else {
+            clean_json_output([
+                'success' => false,
+                'message' => 'Failed to update patient email in database.'
+            ]);
+        }
+    }
+    // ══════════════════════════════════════════════════════════════
     // ACTION: DELETE BOOKING
     // ══════════════════════════════════════════════════════════════
     elseif ($action === 'delete') {
@@ -757,7 +796,14 @@ try {
     elseif ($action === 'reschedule') {
         $preferred_date = trim($data['preferred_date'] ?? '');
         $reschedule_reason = isset($data['reschedule_reason']) ? trim($data['reschedule_reason']) : null;
-        $notify_customer = isset($data['notify_customer']) ? filter_var($data['notify_customer'], FILTER_VALIDATE_BOOLEAN) : true;
+        $notify_customer = isset($data['notify_customer'])
+            ? filter_var($data['notify_customer'], FILTER_VALIDATE_BOOLEAN)
+            : (isset($data['send_email']) ? filter_var($data['send_email'], FILTER_VALIDATE_BOOLEAN) : true);
+        $provided_email = isset($data['email']) ? trim((string)$data['email']) : '';
+
+        if ($provided_email !== '' && !filter_var($provided_email, FILTER_VALIDATE_EMAIL)) {
+            clean_json_output(['success' => false, 'message' => 'Please enter a valid patient email address (e.g. patient@example.com).']);
+        }
 
         if (empty($preferred_date)) {
             echo json_encode(['success' => false, 'message' => 'A new appointment date and time is required.']);
@@ -821,6 +867,12 @@ try {
             ? $data['status']
             : ($booking['status'] === 'Pending' ? 'Confirmed' : $booking['status']);
 
+        if ($provided_email !== '') {
+            $emailUpdateStmt = $pdo->prepare("UPDATE bookings SET email = :email WHERE id = :id");
+            $emailUpdateStmt->execute([':email' => $provided_email, ':id' => $id]);
+            $booking['email'] = $provided_email;
+        }
+
         $updateStmt = $pdo->prepare("UPDATE bookings SET preferred_date = ?, admin_notes = ?, status = ? WHERE id = ?");
         $result = $updateStmt->execute([$preferred_date, $updated_admin_notes, $newStatus, $id]);
 
@@ -844,6 +896,7 @@ try {
                 'preferred_date' => $preferred_date,
                 'admin_notes' => $updated_admin_notes,
                 'status' => $newStatus,
+                'email' => $booking['email'] ?? '',
                 'mail_sent' => $mailSent
             ]);
         } else {

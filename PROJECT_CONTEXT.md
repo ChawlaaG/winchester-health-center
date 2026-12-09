@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-05 01:47:00  
+> **Last Updated**: 2026-12-09 19:52:00  
 > **Status**: Active / In Production  
 
 ---
@@ -19,7 +19,7 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 
 ## 🏗️ 3. Architecture & Key Files
 - `index.html`: Public-facing website, booking form, dynamic clinic settings hydrator, real-time slot availability blocker & full day closure detection
-- `deploy.json`: Safe-deploy production manifest locking deployment of `index.html` to `winchestertravelcentre.co.uk`
+- `deploy.json`: Safe-deploy production manifest scoping deployment (`index.html`, `admin/index.php`, `admin/update_booking.php`, `admin/dashboard_preview.html`) to `winchestertravelcentre.co.uk`
 - `admin/manifest.json`: Web App Manifest defining standalone mobile app configuration, icons, theme colors & app shortcuts
 - `admin/sw.js`: Service Worker handling PWA shell caching, offline fallback, and native push notification delivery & tap focus
 - `admin/icons/`: High-resolution application icons (192x192, 512x512, maskable 512x512, Apple Touch Icon 180x180, Favicon 32x32)
@@ -39,6 +39,32 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-09 19:52:00 - Admin Portal: Inline Patient Email Editing in Reschedule & Appointment Details Modals
+- **Goal / Request**: Allow admin staff to add or update a patient's email address directly inside `rescheduleModal` (when missing, dynamically enabling email notifications once valid) and `apptDetailsModal`, backed by `admin/update_booking.php`, and deploy via `safe_deploy.py`.
+- **What Was Done**:
+  - `admin/update_booking.php`:
+    - Extended `$action === 'reschedule'` to accept optional `email`, validate via `filter_var(..., FILTER_VALIDATE_EMAIL)`, update `bookings.email` before calling `send_reschedule_email()`, support both `notify_customer` and `send_email` flags, and return updated `email` in the JSON payload.
+    - Added `$action === 'update_email'` validating `booking_id`/`id` and `email` (`FILTER_VALIDATE_EMAIL`), updating `bookings SET email = :email WHERE id = :id`, and returning `{"success": true, "message": "Patient email updated.", "booking_id": ..., "email": ...}`.
+  - `admin/index.php` & `admin/dashboard_preview.html`:
+    - Replaced static `⚠️ No email address recorded for this patient.` in `rescheduleModal` with `#reschedule_missing_email_box` (`#reschedule_email_input`, helper text, and `handleRescheduleEmailInput()`), dynamically enabling and auto-checking `reschedule_notify_customer` when valid and disabling/unchecking when cleared or invalid.
+    - Updated `submitReschedule()` to validate and send `email` to `update_booking.php` and sync the updated `email` across `allBookings`, `apptDetailsModal`, and active views.
+    - Added inline `#detail_email_input` + `💾 Save` button (`updateActiveBookingEmail()`) in `apptDetailsModal` matching the service selector styling, with `Saved! ✅` badge and toast notification.
+    - Updated `logout` links in `admin/dashboard_preview.html` to `logout.php` to pass pre-flight local link checks.
+  - `deploy.json`:
+    - Expanded `files` array to include `index.html`, `admin/index.php`, `admin/update_booking.php`, and `admin/dashboard_preview.html`.
+  - **Deployment & Verification**:
+    - Executed `safe_deploy.py --dry-run` (all pre-flight checks passed) and `safe_deploy.py --confirm` (remote backup created, 4 files uploaded to `winchestertravelcentre.co.uk`).
+    - Verified remote `php -l` syntax checks on `admin/index.php` and `admin/update_booking.php` (0 syntax errors).
+    - Verified `update_email` (invalid + valid) and `reschedule` (invalid + valid email persistence) against live production PHP & MySQL with temporary test booking cleanup.
+- **Files Modified**:
+  - [`admin/update_booking.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/update_booking.php)
+  - [`admin/index.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/index.php)
+  - [`admin/dashboard_preview.html`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/dashboard_preview.html)
+  - [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+
+---
 
 ### 📅 2026-12-05 01:47:00 - Footer Compliance Update: Active GPhC Registration Number & Safe-Deploy Manifest
 - **Goal / Request**: Replace the `[GPhC Reg No.]` footer placeholder in `index.html` with active GPhC registration number `9013225` (leaving `[ICO Reg No.]` untouched for now), add a `deploy.json` manifest per `safe-hosting-deployment.md`, commit to `origin master`, and deploy `index.html` to Hostinger production.
