@@ -91,7 +91,7 @@
   --off:     #f4f7fa;
   --grey-1:  #eef2f6;
   --grey-3:  #c5d0db;
-  --grey-5:  #5e6e7d;
+  --grey-5:  #4b5b6b;
   --text:    #0a1c2a;
   --shadow:  0 4px 24px rgba(10,47,82,0.1);
   --shadow-lg: 0 12px 48px rgba(10,47,82,0.15);
@@ -101,9 +101,11 @@ html{scroll-behavior:smooth}
 body{font-family:'Nunito',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;font-size:18px}
 h1,h2,h3{font-family:'Lora',serif}
 
-/* ── ACCESSIBILITY: large base, high contrast ── */
+/* ── ACCESSIBILITY: large base, high contrast, visible keyboard focus ── */
 a{text-decoration:none}
 button{font-family:'Nunito',sans-serif}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+footer a:focus-visible,footer button:focus-visible,.hero a:focus-visible,.hero button:focus-visible,.hero input:focus-visible,.hero select:focus-visible,.hero textarea:focus-visible{outline:3px solid #7dd3f7;outline-offset:2px}
 
 /* ══ TOP BAR ══ */
 .topbar{background:var(--navy-dk);padding:.6rem 0;font-size:.9rem}
@@ -124,7 +126,7 @@ nav{background:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 3px 
 .nav-cta{display:flex;gap:.75rem;align-items:center}
 .btn-wa{padding:.6rem 1.2rem;background:#25d366;color:white;border:none;border-radius:50px;font-size:.95rem;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;white-space:nowrap}
 .btn-wa:hover{background:#1ebe5a;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,211,102,.4)}
-.btn-book{padding:.65rem 1.35rem;background:var(--amber);color:white;border:none;border-radius:50px;font-size:.95rem;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;white-space:nowrap}
+.btn-book{padding:.65rem 1.35rem;background:var(--amber);color:var(--navy-dk);border:none;border-radius:50px;font-size:.95rem;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;white-space:nowrap}
 .btn-book:hover{background:var(--amber-lt);transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,146,47,.4)}
 .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
 .hamburger span{display:block;width:26px;height:3px;background:var(--navy);border-radius:3px}
@@ -157,23 +159,24 @@ nav{background:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 3px 
 .hero-stat-emoji{font-size:2.2rem;line-height:1;margin-bottom:.5rem}
 .hero-stat-num{font-family:'Lora',serif;font-size:2rem;font-weight:600;color:white;line-height:1}
 .hero-stat-num span{color:var(--amber-lt);font-size:1.2rem}
-.hero-stat-label{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.25rem;font-weight:600}
+.hero-stat-label{font-size:.85rem;color:rgba(255,255,255,.85);margin-top:.25rem;font-weight:600}
 
 /* Hero right — quick book card */
 .hero-right{}
 .book-card{background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:2rem}
 .book-card h3{font-family:'Lora',serif;font-size:1.6rem;color:white;margin-bottom:.3rem;font-weight:500}
-.book-card > p{font-size:.95rem;color:rgba(255,255,255,.55);margin-bottom:1.5rem;font-weight:600}
-.form-lbl{font-size:.85rem;color:rgba(255,255,255,.65);font-weight:700;display:block;margin-bottom:.3rem}
-.form-inp,.form-sel{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.18);border-radius:10px;padding:.8rem 1rem;color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;outline:none;width:100%;transition:border .2s;margin-bottom:.75rem}
-.form-inp::placeholder{color:rgba(255,255,255,.35)}
-.form-inp:focus,.form-sel:focus{border-color:var(--sky-lt)}
+.book-card > p{font-size:.95rem;color:rgba(255,255,255,.85);margin-bottom:1.5rem;font-weight:600}
+.form-lbl{font-size:.85rem;color:rgba(255,255,255,.9);font-weight:700;display:block;margin-bottom:.3rem}
+.form-inp,.form-sel{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);border-radius:10px;padding:.8rem 1rem;color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;width:100%;transition:border .2s;margin-bottom:.75rem}
+.form-inp::placeholder{color:rgba(255,255,255,.7)}
+.form-inp:focus,.form-sel:focus{border-color:#7dd3f7}
 .form-sel{appearance:none;cursor:pointer}
 .form-sel option{background:var(--navy-dk);color:white}
 .form-row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.btn-submit-hero{background:linear-gradient(135deg,var(--amber),var(--amber-lt));color:white;border:none;border-radius:12px;padding:1rem;font-size:1.05rem;font-weight:800;cursor:pointer;width:100%;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;font-family:'Nunito',sans-serif}
+.btn-submit-hero{background:linear-gradient(135deg,var(--amber),var(--amber-lt));color:var(--navy-dk);border:none;border-radius:12px;padding:1rem;font-size:1.05rem;font-weight:800;cursor:pointer;width:100%;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;font-family:'Nunito',sans-serif}
 .btn-submit-hero:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,146,47,.45)}
-.book-note{font-size:.75rem;color:rgba(255,255,255,.3);text-align:center;margin-top:.6rem;font-weight:600}
+.book-note{font-size:.8rem;color:rgba(255,255,255,.88);text-align:center;margin-top:.75rem;font-weight:600;line-height:1.5}
+.book-note a{color:#7dd3f7;text-decoration:underline;font-weight:700}
 
 /* ══ TRUST BADGES ══ */
 .trust-bar{background:var(--navy);padding:1.25rem 0}
@@ -247,19 +250,19 @@ nav{background:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 3px 
 .why-card:hover{background:rgba(255,255,255,.12);transform:translateY(-4px)}
 .why-emoji{font-size:3rem;margin-bottom:.75rem;display:block}
 .why-card h4{font-size:1.15rem;color:white;margin-bottom:.3rem;font-weight:800}
-.why-card p{font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.6;font-weight:600}
+.why-card p{font-size:.88rem;color:rgba(255,255,255,.85);line-height:1.6;font-weight:600}
 .why-right{}
 .why-right h2{color:white;margin-bottom:1rem}
-.why-right p{color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:2rem;font-size:1.05rem;font-weight:600}
+.why-right p{color:rgba(255,255,255,.88);line-height:1.75;margin-bottom:2rem;font-size:1.05rem;font-weight:600}
 .why-stat-row{display:flex;flex-direction:column;gap:1rem}
 .why-stat{display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:1.25rem 1.5rem}
 .why-stat-icon{font-size:2.5rem;flex-shrink:0;width:64px;text-align:center}
 .why-stat-num{font-family:'Lora',serif;font-size:2.25rem;color:var(--amber-lt);font-weight:600;line-height:1}
 .why-stat-text h4{color:white;font-size:1rem;font-weight:800;margin-bottom:.15rem}
-.why-stat-text p{color:rgba(255,255,255,.5);font-size:.85rem;font-weight:600}
+.why-stat-text p{color:rgba(255,255,255,.85);font-size:.85rem;font-weight:600}
 .gphc-strip{display:flex;align-items:center;gap:1rem;background:rgba(201,146,47,.12);border:2px solid rgba(201,146,47,.3);border-radius:12px;padding:1rem 1.5rem;margin-top:2rem}
 .gphc-strip-icon{width:48px;height:48px;background:var(--amber);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
-.gphc-strip-text p:first-child{font-size:.72rem;color:rgba(255,255,255,.5);font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.gphc-strip-text p:first-child{font-size:.72rem;color:rgba(255,255,255,.85);font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .gphc-strip-text p:last-child{font-size:.95rem;color:white;font-weight:800}
 
 /* ══ VISUAL PROCESS INFOGRAPHIC (large for elderly) ══ */
@@ -296,7 +299,7 @@ nav{background:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 3px 
 .booking-form-card>p{font-size:.95rem;color:var(--grey-5);margin-bottom:2rem;font-weight:600}
 .bform{display:flex;flex-direction:column;gap:1rem}
 .bform-lbl{font-size:.88rem;color:var(--text);font-weight:800;display:block;margin-bottom:.3rem}
-.bform-inp,.bform-sel,.bform-ta{background:var(--off);border:2px solid var(--grey-1);border-radius:10px;padding:.85rem 1rem;color:var(--text);font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;outline:none;width:100%;transition:border .2s}
+.bform-inp,.bform-sel,.bform-ta{background:var(--off);border:2px solid var(--grey-1);border-radius:10px;padding:.85rem 1rem;color:var(--text);font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;width:100%;transition:border .2s}
 .bform-inp:focus,.bform-sel:focus,.bform-ta:focus{border-color:var(--sky);background:white}
 .bform-ta{resize:vertical;min-height:90px}
 .bform-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
@@ -324,7 +327,7 @@ nav{background:var(--white);position:sticky;top:0;z-index:1000;box-shadow:0 3px 
 .map-box span{font-size:2.5rem}
 
 /* ══ TESTIMONIALS ══ */
-.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:3rem}
+.testi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.75rem;margin-top:3rem;max-width:920px;margin-left:auto;margin-right:auto}
 .testi-card{background:white;border-radius:20px;padding:2rem;border:3px solid var(--grey-1);transition:all .3s;position:relative}
 .testi-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
 .testi-stars{font-size:1.3rem;margin-bottom:.75rem;letter-spacing:2px}
@@ -355,13 +358,13 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 .footer-socials{display:flex;gap:.75rem}
 .soc-btn{width:40px;height:40px;background:rgba(255,255,255,.09);border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .2s;font-size:1.1rem}
 .soc-btn:hover{background:var(--sky)}
-.footer-col h5{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1.25rem}
+.footer-col h5{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.88);margin-bottom:1.25rem}
 .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
-.footer-col a{color:rgba(255,255,255,.62);font-size:.95rem;font-weight:600;transition:color .2s}
-.footer-col a:hover{color:var(--sky-lt)}
-.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;font-size:.82rem;color:rgba(255,255,255,.35);font-weight:600}
-.footer-bottom a{color:rgba(255,255,255,.5);font-weight:600}
-.footer-legal{display:flex;gap:1.5rem;flex-wrap:wrap}
+.footer-col a{color:rgba(255,255,255,.88);font-size:.95rem;font-weight:600;transition:color .2s}
+.footer-col a:hover{color:#7dd3f7}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;font-size:.82rem;color:rgba(255,255,255,.85);font-weight:600}
+.footer-bottom a,.footer-cookie-btn{color:#7dd3f7;font-weight:700;background:none;border:none;padding:0;font-family:'Nunito',sans-serif;font-size:.82rem;cursor:pointer;text-decoration:underline}
+.footer-legal{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center}
 
 /* ══ MODAL ══ */
 .modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
@@ -380,8 +383,8 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 .cookie-banner p{font-size:.95rem;color:var(--text);line-height:1.6;margin-bottom:1rem;font-weight:600}
 .cookie-banner a{color:var(--sky)}
 .cookie-acts{display:flex;gap:.75rem}
-.btn-ca{background:var(--navy);color:white;border:none;border-radius:8px;padding:.6rem 1.1rem;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;flex:1}
-.btn-cr{background:var(--grey-1);color:var(--grey-5);border:none;border-radius:8px;padding:.6rem 1.1rem;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;flex:1}
+.btn-ca,.btn-cr{background:var(--navy);color:#ffffff;border:2px solid var(--navy);border-radius:8px;padding:.65rem 1.1rem;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;flex:1;transition:background .15s}
+.btn-ca:hover,.btn-cr:hover{background:var(--navy-lt);border-color:var(--navy-lt)}
 
 /* ══ CHATBOT ══ */
 .chat-fab{position:fixed;bottom:2rem;right:2rem;z-index:4000;width:64px;height:64px;background:linear-gradient(135deg,var(--navy),var(--navy-lt));border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 28px rgba(10,47,82,.45);transition:all .3s}
@@ -399,7 +402,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 .chat-av::after{content:'';position:absolute;bottom:1px;right:1px;width:12px;height:12px;background:#22c55e;border:2px solid var(--navy-dk);border-radius:50%}
 .chat-head-txt{flex:1}
 .chat-head-txt h4{font-size:.95rem;font-weight:800;color:white;margin:0}
-.chat-head-txt span{font-size:.75rem;color:rgba(255,255,255,.5);font-weight:600}
+.chat-head-txt span{font-size:.75rem;color:rgba(255,255,255,.88);font-weight:600}
 .chat-hdr-acts{display:flex;gap:.35rem}
 .chbtn{background:rgba(255,255,255,.12);border:none;color:rgba(255,255,255,.7);width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:background .2s}
 .chbtn:hover{background:rgba(255,255,255,.2)}
@@ -432,13 +435,13 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 .tdot:nth-child(3){animation-delay:.4s}
 @keyframes tBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
 .chat-bar{padding:.9rem 1rem;border-top:2px solid var(--grey-1);display:flex;gap:.6rem;align-items:center;flex-shrink:0;background:white}
-.chat-inp{flex:1;background:var(--off);border:2px solid var(--grey-1);border-radius:50px;padding:.65rem 1.1rem;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);outline:none;transition:border .2s}
+.chat-inp{flex:1;background:var(--off);border:2px solid var(--grey-1);border-radius:50px;padding:.65rem 1.1rem;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);transition:border .2s}
 .chat-inp:focus{border-color:var(--sky);background:white}
-.chat-inp::placeholder{color:var(--grey-3);font-weight:600}
+.chat-inp::placeholder{color:var(--grey-5);font-weight:600}
 .chat-send{width:40px;height:40px;border-radius:50%;background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
 .chat-send:hover{background:var(--navy-lt)}
 .chat-send svg{width:17px;height:17px;stroke:white}
-.chat-foot{text-align:center;font-size:.7rem;color:var(--grey-3);padding:0 1rem .65rem;flex-shrink:0;font-weight:600}
+.chat-foot{text-align:center;font-size:.72rem;color:var(--grey-5);padding:0 1rem .65rem;flex-shrink:0;font-weight:600}
 
 /* ══ REVEAL ══ */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
@@ -522,13 +525,13 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
       <a href="tel:+441962422180" class="btn-tel" data-setting-href="tel" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.15rem;background:var(--sky-pale);border:1.5px solid var(--sky);color:var(--navy);border-radius:50px;font-weight:700;font-size:.9rem;text-decoration:none;">📞 <span data-setting="phone_display">01962 422 180</span></a>
       <a href="#booking" class="btn-book">📅 Book Now</a>
     </div>
-    <button class="hamburger" onclick="openMenu()" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button class="hamburger" id="mobileMenuBtn" onclick="openMenu()" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
 <!-- MOBILE MENU -->
-<div class="mobile-menu" id="mobileMenu">
-  <button class="mobile-close" onclick="closeMenu()">✕</button>
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+  <button class="mobile-close" onclick="closeMenu()" aria-label="Close menu">✕</button>
   <a href="#services" onclick="closeMenu()">Services</a>
   <a href="#services" onclick="closeMenu()">Travel Clinic</a>
   <a href="#team" onclick="closeMenu()">Our Team</a>
@@ -558,8 +561,8 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
         <a href="tel:+441962422180" data-setting-href="tel" class="btn-tel" style="font-size:1.15rem;padding:1rem 2rem;display:inline-flex;align-items:center;gap:.5rem;background:var(--sky-pale);border:2px solid var(--sky);border-radius:50px;color:var(--navy);font-weight:800;text-decoration:none">📞 Call <span data-setting="phone_display">01962 422 180</span></a>
       </div>
       <div class="hero-stats-row">
-        <div class="hero-stat"><div class="hero-stat-emoji">⭐</div><div class="hero-stat-num">4.9<span>/5</span></div><div class="hero-stat-label">Google Rating</div></div>
-        <div class="hero-stat"><div class="hero-stat-emoji">👥</div><div class="hero-stat-num">10<span>k+</span></div><div class="hero-stat-label">Patients Served</div></div>
+        <div class="hero-stat"><div class="hero-stat-emoji">🏅</div><div class="hero-stat-num">GPhC</div><div class="hero-stat-label">Regulated 9013225</div></div>
+        <div class="hero-stat"><div class="hero-stat-emoji">🩺</div><div class="hero-stat-num">Private</div><div class="hero-stat-label">Clinical Consultations</div></div>
         <div class="hero-stat"><div class="hero-stat-emoji">🚚</div><div class="hero-stat-num">Free</div><div class="hero-stat-label">Home Delivery</div></div>
         <div class="hero-stat"><div class="hero-stat-emoji">⚡</div><div class="hero-stat-num">Same<span> day</span></div><div class="hero-stat-label">Most Services</div></div>
       </div>
@@ -569,7 +572,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
         <h3>Quick Booking</h3>
         <p>We'll confirm your slot within 2 hours.</p>
         <div class="book-form">
-          <div><label class="form-lbl">Service Needed</label>
+          <div><label class="form-lbl" for="quick_service">Service Needed</label>
             <select id="quick_service" class="form-sel" onchange="toggleQuickTravelQuestions()">
               <option>Select a service…</option>
               <option>💉 Covid or flu jab</option>
@@ -584,32 +587,32 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
             </select>
           </div>
           <div class="form-row2">
-            <div><label class="form-lbl">Your Name</label><input type="text" id="quick_name" class="form-inp" placeholder="Jane Smith"></div>
-            <div><label class="form-lbl">Phone Number</label><input type="tel" id="quick_phone" class="form-inp" placeholder="07700 000000"></div>
+            <div><label class="form-lbl" for="quick_name">Your Name</label><input type="text" id="quick_name" class="form-inp" placeholder="Jane Smith"></div>
+            <div><label class="form-lbl" for="quick_phone">Phone Number</label><input type="tel" id="quick_phone" class="form-inp" placeholder="07700 000000"></div>
           </div>
-          <div><label class="form-lbl">Email Address</label><input type="email" id="quick_email" class="form-inp" placeholder="jane@example.com"></div>
+          <div><label class="form-lbl" for="quick_email">Email Address</label><input type="email" id="quick_email" class="form-inp" placeholder="jane@example.com"></div>
           <div id="quick_travel_questions" style="display:none;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:10px;padding:.85rem 1rem;margin-bottom:.75rem">
             <p style="font-size:.85rem;font-weight:800;color:white;margin-bottom:.6rem">✈️ A few quick travel questions</p>
-            <label class="form-lbl">Where are you traveling to? *</label><input type="text" id="quick_travel_destination" class="form-inp" placeholder="e.g. Kenya, Thailand">
+            <label class="form-lbl" for="quick_travel_destination">Where are you traveling to? *</label><input type="text" id="quick_travel_destination" class="form-inp" placeholder="e.g. Kenya, Thailand">
             <div class="form-row2" style="margin-top:0.4rem">
-              <div><label class="form-lbl">Departure Date</label><input type="date" id="quick_travel_departure_date" class="form-inp"></div>
-              <div><label class="form-lbl">How long is the trip? *</label><input type="text" id="quick_travel_duration" class="form-inp" placeholder="e.g. 2 weeks"></div>
+              <div><label class="form-lbl" for="quick_travel_departure_date">Departure Date</label><input type="date" id="quick_travel_departure_date" class="form-inp"></div>
+              <div><label class="form-lbl" for="quick_travel_duration">How long is the trip? *</label><input type="text" id="quick_travel_duration" class="form-inp" placeholder="e.g. 2 weeks"></div>
             </div>
             <div style="margin-top:0.4rem">
-              <label class="form-lbl">How many people? *</label><input type="number" min="1" id="quick_travel_people" class="form-inp" placeholder="e.g. 2">
+              <label class="form-lbl" for="quick_travel_people">How many people? *</label><input type="number" min="1" id="quick_travel_people" class="form-inp" placeholder="e.g. 2">
             </div>
             <div style="margin-top:0.4rem">
-              <label class="form-lbl">Existing medical conditions, regular medications, or vaccine allergies (optional)</label>
+              <label class="form-lbl" for="quick_travel_medical_history">Existing medical conditions, regular medications, or vaccine allergies (optional)</label>
               <textarea id="quick_travel_medical_history" class="form-inp" style="resize:vertical;min-height:55px" placeholder="e.g. Egg allergy, immunosuppression, asthma, pregnant/nursing"></textarea>
             </div>
           </div>
           <div class="form-row2">
             <div>
-              <label class="form-lbl">Preferred Date *</label>
+              <label class="form-lbl" for="quick_date">Preferred Date *</label>
               <input type="date" id="quick_date" class="form-inp" onchange="validateQuickBookingDate(this)">
             </div>
             <div>
-              <label class="form-lbl">Time Slot (30m) *</label>
+              <label class="form-lbl" for="quick_time">Time Slot (30m) *</label>
               <select id="quick_time" class="form-sel">
                 <option value="">Select slot…</option>
                 <option value="11:30">11:30 AM</option>
@@ -627,10 +630,10 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
               <div id="quick_slot_status" style="font-size:0.75rem;margin-top:0.35rem;font-weight:600;"></div>
             </div>
           </div>
-          <div style="font-size:0.75rem;color:rgba(255,255,255,0.78);margin:-0.3rem 0 0.5rem 0;">
+          <div style="font-size:0.75rem;color:rgba(255,255,255,0.88);margin:-0.3rem 0 0.5rem 0;">
             🕒 30-min booking slots available Mon–Sat from 11:30 AM to 4:30 PM
           </div>
-          <div><label class="form-lbl">Anything we should know?</label><textarea id="quick_notes" class="form-inp" style="resize:vertical;min-height:80px" placeholder="e.g. which countries you're visiting, any allergies, current medications…"></textarea></div>
+          <div><label class="form-lbl" for="quick_notes">Anything we should know?</label><textarea id="quick_notes" class="form-inp" style="resize:vertical;min-height:80px" placeholder="e.g. which countries you're visiting, any allergies, current medications…"></textarea></div>
           <div class="emergency-triage-notice-hero" style="background:rgba(254,243,199,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:8px;padding:0.75rem 0.85rem;margin:0.75rem 0;color:#fef3c7;font-size:0.82rem;line-height:1.45;display:flex;gap:0.6rem;align-items:flex-start">
             <span style="font-size:1.1rem;line-height:1;flex-shrink:0">⚠️</span>
             <div>
@@ -639,7 +642,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
           </div>
           <button class="btn-submit-hero" id="btn_quick_submit" onclick="submitQuickBooking()">📅 Request My Appointment <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
         </div>
-        <p class="book-note">🔒 Your details are safe and confidential with us.</p>
+        <p class="book-note">🔒 Your details are handled confidentially under UK GDPR for appointment scheduling. Read our <a href="javascript:void(0)" onclick="openLegalModal('privacy')">Privacy Policy</a>.</p>
       </div>
     </div>
   </div>
@@ -652,7 +655,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
     <div class="trust-item"><div class="trust-icon">🩺</div> Private Health Consultations</div>
     <div class="trust-item"><div class="trust-icon">🔒</div> 100% Confidential Care</div>
     <div class="trust-item"><div class="trust-icon">🚚</div> Free Home Delivery</div>
-    <div class="trust-item"><div class="trust-icon">⭐</div> 4.9/5 Google Rating</div>
+    <div class="trust-item"><div class="trust-icon">🕐</div> Open Mon–Sat</div>
     <div class="trust-item"><div class="trust-icon">✈️</div> Certified Travel Clinic</div>
   </div>
 </div>
@@ -766,15 +769,15 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
         <div style="margin-bottom: 2rem; border-radius: 16px; overflow: hidden; border: 3px solid rgba(255,255,255,0.1); box-shadow: 0 12px 32px rgba(0,0,0,0.3);">
           <img src="https://images.pexels.com/photos/3825529/pexels-photo-3825529.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Pharmacist explaining medication to an elderly patient" style="width: 100%; display: block; object-fit: cover; max-height: 350px;">
         </div>
-        <p class="why-right p" style="color:rgba(255,255,255,.65);font-weight:600;line-height:1.8;font-size:1.05rem;margin-bottom:2rem">We know that visiting a pharmacy or clinic can feel daunting. That's why our team takes their time, speaks clearly and treats every patient like family — whatever your age.</p>
+        <p class="why-right p" style="color:rgba(255,255,255,.88);font-weight:600;line-height:1.8;font-size:1.05rem;margin-bottom:2rem">We know that visiting a pharmacy or clinic can feel daunting. That's why our team takes their time, speaks clearly and treats every patient like family — whatever your age.</p>
         <div class="why-stat-row">
           <div class="why-stat">
-            <div class="why-stat-icon">⭐</div>
-            <div><div class="why-stat-num">4.9/5</div><div class="why-stat-text"><h4>Google Patient Rating</h4><p>Loved by thousands of local patients across Winchester.</p></div></div>
+            <div class="why-stat-icon">🏅</div>
+            <div><div class="why-stat-num">GPhC</div><div class="why-stat-text"><h4>Regulated Community Pharmacy</h4><p>Registered premises (9013225) with qualified clinical pharmacists.</p></div></div>
           </div>
           <div class="why-stat">
-            <div class="why-stat-icon">👥</div>
-            <div><div class="why-stat-num">10,000+</div><div class="why-stat-text"><h4>Happy Patients</h4><p>Serving Winchester and surrounding villages for years.</p></div></div>
+            <div class="why-stat-icon">🕐</div>
+            <div><div class="why-stat-num">Mon–Sat</div><div class="why-stat-text"><h4>6 Days a Week</h4><p>Serving Winchester and surrounding villages with accessible care.</p></div></div>
           </div>
           <div class="why-stat">
             <div class="why-stat-icon">⚡</div>
@@ -904,14 +907,14 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
         <p>Starred (*) fields are required. We'll never share your details.</p>
         <div class="bform">
           <div class="bform-row">
-            <div><label class="bform-lbl">First Name *</label><input type="text" id="book_first_name" class="bform-inp" placeholder="Jane" required></div>
-            <div><label class="bform-lbl">Last Name *</label><input type="text" id="book_last_name" class="bform-inp" placeholder="Smith" required></div>
+            <div><label class="bform-lbl" for="book_first_name">First Name *</label><input type="text" id="book_first_name" class="bform-inp" placeholder="Jane" required></div>
+            <div><label class="bform-lbl" for="book_last_name">Last Name *</label><input type="text" id="book_last_name" class="bform-inp" placeholder="Smith" required></div>
           </div>
-          <div><label class="bform-lbl">Phone Number *</label><input type="tel" id="book_phone" class="bform-inp" placeholder="07700 000000" required></div>
-          <div><label class="bform-lbl">Email Address</label><input type="email" id="book_email" class="bform-inp" placeholder="jane@email.co.uk"></div>
-          <div><label class="bform-lbl">Date of Birth *</label><input type="date" id="book_dob" class="bform-inp" required></div>
+          <div><label class="bform-lbl" for="book_phone">Phone Number *</label><input type="tel" id="book_phone" class="bform-inp" placeholder="07700 000000" required></div>
+          <div><label class="bform-lbl" for="book_email">Email Address</label><input type="email" id="book_email" class="bform-inp" placeholder="jane@email.co.uk"></div>
+          <div><label class="bform-lbl" for="book_dob">Date of Birth *</label><input type="date" id="book_dob" class="bform-inp" required></div>
           <div>
-            <label class="bform-lbl">Service Required *</label>
+            <label class="bform-lbl" for="book_service">Service Required *</label>
             <select id="book_service" class="bform-sel" required onchange="toggleTravelQuestions()">
               <option value="">Choose a service…</option>
               <option>💉 Covid or flu jab</option>
@@ -928,26 +931,26 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
           </div>
           <div id="travel_questions" style="display:none;background:var(--sky-pale);border:2px solid rgba(58,159,212,.25);border-radius:12px;padding:1rem">
             <p style="font-size:.9rem;font-weight:800;color:var(--navy);margin-bottom:.75rem">✈️ A few quick travel questions</p>
-            <div><label class="bform-lbl">Where are you traveling to? *</label><input type="text" id="travel_destination" class="bform-inp" placeholder="e.g. Kenya, Thailand"></div>
+            <div><label class="bform-lbl" for="travel_destination">Where are you traveling to? *</label><input type="text" id="travel_destination" class="bform-inp" placeholder="e.g. Kenya, Thailand"></div>
             <div class="bform-row" style="margin-top:0.75rem">
-              <div><label class="bform-lbl">Departure Date</label><input type="date" id="travel_departure_date" class="bform-inp"></div>
-              <div><label class="bform-lbl">How long is the trip? *</label><input type="text" id="travel_duration" class="bform-inp" placeholder="e.g. 2 weeks"></div>
+              <div><label class="bform-lbl" for="travel_departure_date">Departure Date</label><input type="date" id="travel_departure_date" class="bform-inp"></div>
+              <div><label class="bform-lbl" for="travel_duration">How long is the trip? *</label><input type="text" id="travel_duration" class="bform-inp" placeholder="e.g. 2 weeks"></div>
             </div>
             <div style="margin-top:0.75rem">
-              <label class="bform-lbl">How many people? *</label><input type="number" min="1" id="travel_people" class="bform-inp" placeholder="e.g. 2">
+              <label class="bform-lbl" for="travel_people">How many people? *</label><input type="number" min="1" id="travel_people" class="bform-inp" placeholder="e.g. 2">
             </div>
             <div style="margin-top:0.75rem">
-              <label class="bform-lbl">Existing medical conditions, regular medications, or vaccine allergies (optional)</label>
+              <label class="bform-lbl" for="travel_medical_history">Existing medical conditions, regular medications, or vaccine allergies (optional)</label>
               <textarea id="travel_medical_history" class="bform-ta" style="min-height:65px" placeholder="e.g. Egg allergy, immunosuppression, asthma, pregnant/nursing"></textarea>
             </div>
           </div>
           <div class="bform-row">
             <div>
-              <label class="bform-lbl">Preferred Date *</label>
+              <label class="bform-lbl" for="book_preferred_date">Preferred Date *</label>
               <input type="date" id="book_preferred_date" class="bform-inp" onchange="validateDetailedBookingDate(this)">
             </div>
             <div>
-              <label class="bform-lbl">Time Slot (30 mins) *</label>
+              <label class="bform-lbl" for="book_preferred_time">Time Slot (30 mins) *</label>
               <select id="book_preferred_time" class="bform-sel">
                 <option value="">Choose 30-min time slot…</option>
                 <option value="11:30">11:30 AM</option>
@@ -966,7 +969,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
             </div>
           </div>
           <div style="font-size:0.8rem;color:var(--grey-5);font-weight:600;margin:-0.3rem 0 0.85rem 0;" data-setting="booking_notice">🕒 Appointment slots available: <strong>Monday to Saturday, 11:30 AM – 4:30 PM</strong> (30 min duration).</div>
-          <div><label class="bform-lbl">Anything we should know?</label><textarea id="book_notes" class="bform-ta" placeholder="e.g. which countries you're visiting, any allergies, current medications…"></textarea></div>
+          <div><label class="bform-lbl" for="book_notes">Anything we should know?</label><textarea id="book_notes" class="bform-ta" placeholder="e.g. which countries you're visiting, any allergies, current medications…"></textarea></div>
           <div class="privacy-box">🔒 <strong>Your Privacy Matters.</strong> We are ICO registered and adhere to strict patient confidentiality standards. Your personal and health information is stored securely and never shared with third parties without your permission, except where needed for your direct care.</div>
           <div class="consent-row"><input type="checkbox" id="consent1" required><label for="consent1">I agree to Winchester Health Centre using my information to process my booking and provide care. I've read the <a href="javascript:void(0)" onclick="openLegalModal('privacy')">Privacy Policy</a>. *</label></div>
           <div class="consent-row"><input type="checkbox" id="consent2"><label for="consent2">I'd like to receive helpful health reminders and updates by email. (Optional — cancel any time.)</label></div>
@@ -1036,25 +1039,17 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
       <p class="sec-label">What Our Patients Say</p>
       <h2 class="sec-title">Loved by our<br><em>local community</em></h2>
     </div>
-    <div style="text-align:center;margin-bottom:2.5rem;font-size:1rem;color:var(--grey-5);font-weight:700">⭐⭐⭐⭐⭐ Rated 4.9 out of 5 — Verified Google Reviews</div>
+    <div style="text-align:center;margin-bottom:2.5rem;font-size:1rem;color:var(--grey-5);font-weight:700">Community feedback from our Winchester patients</div>
     <div class="testi-grid">
       <div class="testi-card reveal" style="transition-delay:.1s">
-        <span class="testi-platform">Google</span>
-        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+        <span class="testi-platform">Patient Feedback</span>
         <p class="testi-text">"The free home delivery is an absolute blessing. My husband and I are both in our 80s and getting to the pharmacy was getting difficult. Now our medicines arrive at our door every month — the staff are so kind!"</p>
-        <div class="testi-author"><div class="testi-av tav-sky">M</div><div><div class="testi-name">Margaret H.</div><div class="testi-area">Kings Worthy — age 82</div></div></div>
+        <div class="testi-author"><div class="testi-av tav-sky">M</div><div><div class="testi-name">Margaret H.</div><div class="testi-area">Kings Worthy</div></div></div>
       </div>
       <div class="testi-card reveal" style="transition-delay:.15s">
-        <span class="testi-platform">Google</span>
-        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+        <span class="testi-platform">Patient Feedback</span>
         <p class="testi-text">"Got all my travel jabs here before our trip to Thailand. The pharmacist was so thorough — explained every vaccine, what it was for and any side effects. Far better than waiting 3 months for a GP. Brilliant!"</p>
         <div class="testi-author"><div class="testi-av tav-green">T</div><div><div class="testi-name">Tom R.</div><div class="testi-area">Harestock, Winchester</div></div></div>
-      </div>
-      <div class="testi-card reveal" style="transition-delay:.2s">
-        <span class="testi-platform">Google</span>
-        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
-        <p class="testi-text">"Had my ear wax removed here — I can hear so clearly now! The young lady who did it was so gentle and explained exactly what she was doing. I was in and out in 20 minutes. Lovely pharmacy, wonderful people."</p>
-        <div class="testi-author"><div class="testi-av tav-navy">P</div><div><div class="testi-name">Pamela S.</div><div class="testi-area">Sparsholt — age 74</div></div></div>
       </div>
     </div>
   </div>
@@ -1064,7 +1059,7 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 <section class="compliance-section">
   <div class="section-inner">
     <div class="reveal" style="text-align:center">
-      <p class="sec-label" style="color:var(--amber)">Your Safety First</p>
+      <p class="sec-label" style="color:var(--amber-lt);background:var(--navy);display:inline-block;padding:.25rem .75rem;border-radius:50px">Your Safety First</p>
       <h2 class="sec-title">Regulated, registered<br><em>and accountable</em></h2>
     </div>
     <div class="compliance-grid">
@@ -1099,10 +1094,10 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
       <div class="footer-brand">
         <a href="#" class="logo"><img src="assets/logo.png" alt="Winchester Health Centre" style="height:56px;"></a>
         <p>Winchester Health Centre — your trusted community pharmacy and travel clinic serving Winchester, Littleton, Harestock, Sparsholt, Headbourne Worthy, Kings Worthy and Otterbourne.</p>
-        <div style="margin-top:1rem;font-size:0.88rem;color:rgba(255,255,255,0.85);line-height:1.6">
-          <p style="margin:0 0 0.35rem"><strong>Superintendent Pharmacist:</strong> Samuel</p>
-          <p style="margin:0 0 0.35rem">Registered Pharmacy with the General Pharmaceutical Council (GPhC): <a href="https://www.pharmacyregulation.org/registers/pharmacy" target="_blank" rel="noopener noreferrer" style="color:var(--sky);text-decoration:underline">9013225</a></p>
-          <p style="margin:0">Registered with the Information Commissioner's Office (ICO): <a href="https://ico.org.uk/" target="_blank" rel="noopener noreferrer" style="color:var(--sky);text-decoration:underline"><!-- Replace [ICO Reg No.] with active number -->[ICO Reg No.]</a></p>
+        <div style="margin-top:1rem;font-size:0.88rem;color:rgba(255,255,255,0.92);line-height:1.6">
+          <p style="margin:0 0 0.35rem"><strong>Superintendent Pharmacist:</strong> Samuel (details available on request)</p>
+          <p style="margin:0 0 0.35rem">Registered Pharmacy with the General Pharmaceutical Council (GPhC): <a href="https://www.pharmacyregulation.org/registers/pharmacy" target="_blank" rel="noopener noreferrer" style="color:#7dd3f7;text-decoration:underline">9013225</a></p>
+          <p style="margin:0">Data Protection (ICO): <a href="https://ico.org.uk/" target="_blank" rel="noopener noreferrer" style="color:#7dd3f7;text-decoration:underline">Registration details available on request</a></p>
         </div>
       </div>
       <div class="footer-col">
@@ -1134,15 +1129,16 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
           <li><a href="tel:+441962422180" data-setting-href="tel">📞 <span data-setting="phone_display">01962 422 180</span></a></li>
           <li><a href="mailto:winchestertravelcenter@gmail.com" data-setting-href="email">✉️ <span data-setting="email">winchestertravelcenter@gmail.com</span></a></li>
           <li><a href="https://www.google.com/maps/search/?api=1&query=Winchester+Health+Centre+Travel+Clinic+Winchester" target="_blank" rel="noopener noreferrer">📍 Find Us on Google Maps ↗</a></li>
-          <li style="color:rgba(255,255,255,.6);font-size:.88rem;padding-top:.35rem;line-height:1.5"><span data-setting="hours_weekday">Mon–Fri: 9:30am–5:00pm</span><br><span data-setting="hours_sat">Sat: 9:30am–3:00pm</span><br><span data-setting="hours_sun">Sun: Closed</span></li>
+          <li style="color:rgba(255,255,255,.88);font-size:.88rem;padding-top:.35rem;line-height:1.5"><span data-setting="hours_weekday">Mon–Fri: 9:30am–5:00pm</span><br><span data-setting="hours_sat">Sat: 9:30am–3:00pm</span><br><span data-setting="hours_sun">Sun: Closed</span></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Winchester Health Centre. All rights reserved. Registered in England &amp; Wales.</p>
+      <p>© 2026 Winchester Health Centre. Registered in England &amp; Wales (company details available on request).</p>
       <div class="footer-legal">
         <a href="javascript:void(0)" onclick="openLegalModal('privacy')">Privacy Policy</a>
         <a href="javascript:void(0)" onclick="openLegalModal('cookies')">Cookie Policy</a>
+        <button type="button" class="footer-cookie-btn" onclick="reopenCookieBanner()">Cookie Preferences</button>
         <a href="javascript:void(0)" onclick="openLegalModal('terms')">Terms &amp; Conditions</a>
         <a href="javascript:void(0)" onclick="openLegalModal('complaints')">Complaints</a>
         <a href="javascript:void(0)" onclick="openLegalModal('accessibility')">Accessibility</a>
@@ -1152,12 +1148,12 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 </footer>
 
 <!-- ══ MODAL ══ -->
-<div class="modal-ov" id="successModal" onclick="hideModal(event)">
+<div class="modal-ov" id="successModal" onclick="hideModal(event)" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
   <div class="modal">
     <div class="modal-ico">✅</div>
-    <h3>Booking Received!</h3>
+    <h3 id="successModalTitle">Booking Received!</h3>
     <p>Thank you! Our friendly team will call or text you within 2 hours during opening hours (Mon–Fri 9:30am–5pm, Sat 9:30am–3pm) to confirm your booking.</p>
-    <p style="font-size:.9rem;color:var(--grey-3);font-weight:600">Prefer to speak to someone right now?</p>
+    <p style="font-size:.9rem;color:var(--grey-5);font-weight:600">Prefer to speak to someone right now?</p>
     <div class="modal-btns">
       <a href="tel:+441962422180" data-setting-href="tel" style="display:inline-flex;align-items:center;gap:.5rem;background:var(--sky);color:white;padding:.7rem 1.4rem;border-radius:50px;font-weight:800;font-size:.95rem;text-decoration:none">📞 Call Us Now</a>
       <a href="mailto:winchestertravelcenter@gmail.com" data-setting-href="email" style="display:inline-flex;align-items:center;gap:.5rem;background:var(--navy);color:white;padding:.7rem 1.4rem;border-radius:50px;font-weight:800;font-size:.95rem;text-decoration:none">✉️ Email Us</a>
@@ -1167,23 +1163,23 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
 </div>
 
 <!-- ══ COOKIE BANNER ══ -->
-<div class="cookie-banner" id="cookieBanner">
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie consent">
   <p>We use essential cookies to ensure safe booking and improve your clinical browsing experience. You can read our full <a href="javascript:void(0)" onclick="openLegalModal('cookies')" style="text-decoration:underline;font-weight:700">Cookie Policy</a>.</p>
   <div class="cookie-acts">
-    <button class="btn-ca" onclick="acceptCookies()">✅ Accept All</button>
-    <button class="btn-cr" onclick="rejectCookies()">Essential Only</button>
+    <button type="button" class="btn-ca" onclick="acceptCookies()">Accept All</button>
+    <button type="button" class="btn-cr" onclick="rejectCookies()">Essential Only</button>
   </div>
 </div>
 
 <!-- ══ CHATBOT FAB ══ -->
-<button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Open help chat">
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Open help chat" aria-expanded="false">
   <div class="chat-badge">1</div>
   <svg class="fab-chat" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
   <svg class="fab-close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
 </button>
 
 <!-- ══ CHAT WINDOW ══ -->
-<div class="chat-win" id="chatWin">
+<div class="chat-win" id="chatWin" role="dialog" aria-modal="false" aria-label="Winchester Health Centre assistant">
   <div class="chat-head">
     <div class="chat-av">✈️</div>
     <div class="chat-head-txt">
@@ -1191,8 +1187,8 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
       <span>🟢 Online — We reply quickly!</span>
     </div>
     <div class="chat-hdr-acts">
-      <button class="chbtn" onclick="clearChat()" title="Clear chat">🗑</button>
-      <button class="chbtn" onclick="toggleChat()">✕</button>
+      <button class="chbtn" onclick="clearChat()" title="Clear chat" aria-label="Clear chat">🗑</button>
+      <button class="chbtn" onclick="toggleChat()" aria-label="Close chat">✕</button>
     </div>
   </div>
   <div class="chat-chips">
@@ -1207,8 +1203,8 @@ footer{background:var(--navy-dk);color:rgba(255,255,255,.7);padding:4rem 0 2rem}
   </div>
   <div class="chat-msgs" id="chatMsgs"></div>
   <div class="chat-bar">
-    <input type="text" class="chat-inp" id="chatInp" placeholder="Type your question here…" onkeydown="if(event.key==='Enter')sendMsg()" autocomplete="off">
-    <button class="chat-send" onclick="sendMsg()">
+    <input type="text" class="chat-inp" id="chatInp" aria-label="Type your question" placeholder="Type your question here…" onkeydown="if(event.key==='Enter')sendMsg()" autocomplete="off">
+    <button class="chat-send" onclick="sendMsg()" aria-label="Send message">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
   </div>
@@ -1293,6 +1289,7 @@ function toggleChat() {
   chatOpen = !chatOpen;
   document.getElementById('chatWin').classList.toggle('open', chatOpen);
   document.getElementById('chatFab').classList.toggle('open', chatOpen);
+  document.getElementById('chatFab').setAttribute('aria-expanded', chatOpen ? 'true' : 'false');
   const b = document.querySelector('.chat-badge'); if(b) b.style.display='none';
   if(chatOpen && document.getElementById('chatMsgs').children.length === 0)
     setTimeout(()=>addBot(`👋 Hello! Welcome to <strong>Winchester Health Centre</strong>!<br><br>I'm here to help you with appointments, travel vaccinations, Covid & flu jabs, diagnostic blood tests, and free prescription delivery.<br><br>Just type your question below, or tap one of the quick buttons above!`), 400);
@@ -1331,8 +1328,8 @@ function clearChat() { document.getElementById('chatMsgs').innerHTML=''; setTime
 function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // ══ SITE JS ══
-function openMenu() { document.getElementById('mobileMenu').classList.add('open'); document.body.style.overflow='hidden'; }
-function closeMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.body.style.overflow=''; }
+function openMenu() { document.getElementById('mobileMenu').classList.add('open'); document.getElementById('mobileMenuBtn').setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; }
+function closeMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.getElementById('mobileMenuBtn').setAttribute('aria-expanded','false'); document.body.style.overflow=''; }
 function showModal() { document.getElementById('successModal').classList.add('show'); document.body.style.overflow='hidden'; }
 function toggleQuickTravelQuestions() {
   const service = document.getElementById('quick_service').value;
@@ -1564,7 +1561,15 @@ if (detailedDepEl) detailedDepEl.min = todayIsoStr;
 function hideModal(e) { if(!e||e.target===document.getElementById('successModal')){ document.getElementById('successModal').classList.remove('show'); document.body.style.overflow=''; } }
 function acceptCookies() { document.getElementById('cookieBanner').classList.add('hidden'); localStorage.setItem('cookies','acc'); }
 function rejectCookies() { document.getElementById('cookieBanner').classList.add('hidden'); localStorage.setItem('cookies','ess'); }
+function reopenCookieBanner() { const b=document.getElementById('cookieBanner'); if(b){ b.classList.remove('hidden'); b.scrollIntoView({behavior:'smooth',block:'nearest'}); } }
 if(localStorage.getItem('cookies')) document.getElementById('cookieBanner').classList.add('hidden');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('mobileMenu').classList.contains('open')) closeMenu();
+    if (document.getElementById('successModal').classList.contains('show')) hideModal();
+    if (chatOpen) toggleChat();
+  }
+});
 const obs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }),{threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 window.addEventListener('scroll',()=>{ document.querySelector('nav').style.boxShadow = window.scrollY>10 ? '0 4px 28px rgba(10,47,82,.16)' : '0 3px 20px rgba(10,47,82,.1)'; });
@@ -1930,7 +1935,7 @@ function handleLegalEscapeKey(e) {
       <!-- Injected dynamically -->
     </div>
     <div class="legal-modal-footer">
-      <button class="legal-modal-btn" onclick="closeLegalModal()">Close Window</button>
+      <button type="button" class="btn-legal-close" onclick="closeLegalModal()">Close Window</button>
     </div>
   </div>
 </div>

@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-09 19:52:00  
+> **Last Updated**: 2026-12-10 11:20:00  
 > **Status**: Active / In Production  
 
 ---
@@ -39,6 +39,19 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-10 11:20:00 - Compliance & WCAG 2.1 AA Accessibility Remediation (Batch 1A)
+- **Goal / Request**: Remediate P0/P1/P2 `compliance-accessibility.md` findings on `index.html` while keeping GPhC Premises Number `9013225` intact and without inventing missing registration numbers.
+- **What Was Done**:
+  - **Disclosures & Claims (`index.html`)**: Replaced literal `[ICO Reg No.]` in footer with neutral wording (`Registration details available on request`), updated Superintendent Pharmacist and England & Wales company lines with neutral availability wording, removed unverified `4.9/5` / `10,000+` claims across hero stats, trust bar, why-choose-us, and testimonials, and removed the obsolete ear-wax removal testimonial card.
+  - **Cookie Consent & Quick Booking Privacy (`index.html`)**: Equalized **Accept All** / **Essential Only** cookie banner button visual prominence (`.btn-ca, .btn-cr`), added a persistent **Cookie Preferences** button in `.footer-legal` calling `reopenCookieBanner()`, and added a GDPR Privacy Policy notice & link inside the Hero Quick Booking card.
+  - **WCAG 2.1 AA (`index.html`)**: Raised contrast on `.btn-book`, `.btn-submit-hero`, `--grey-5`, `.book-note`, `.footer-col h5`, `.footer-bottom`, `.chat-foot`, and `#successModal` subtext; paired explicit `<label for="...">` / `id` across Quick & Detailed booking forms; added `aria-label` on `#chatInp` and chat/menu buttons; replaced `outline: none` with `:focus-visible` outlines; added `Escape` close handlers for `#mobileMenu`, `#successModal`, and `#chatWin`; and fixed `.legal-modal-btn` -> `.btn-legal-close` class mismatch.
+- **Files Modified**:
+  - [`index.html`](file:///f:/Client%20Projects/Winchester%20Health%20Center/index.html)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+- **Pending Client Inputs**: Full Superintendent Pharmacist name & GPhC PIN, Salute Group Ltd Companies House number, and active ICO registration number.
+
+---
 
 ### 📅 2026-12-09 19:52:00 - Admin Portal: Inline Patient Email Editing in Reschedule & Appointment Details Modals
 - **Goal / Request**: Allow admin staff to add or update a patient's email address directly inside `rescheduleModal` (when missing, dynamically enabling email notifications once valid) and `apptDetailsModal`, backed by `admin/update_booking.php`, and deploy via `safe_deploy.py`.
