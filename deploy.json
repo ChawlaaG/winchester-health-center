@@ -4,6 +4,7 @@
   "environment": "production",
   "files": [
     "index.html",
+    "mailer.php",
     "admin/index.php",
     "admin/update_booking.php",
     "admin/dashboard_preview.html"

@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-10 11:20:00  
+> **Last Updated**: 2026-12-11 17:32:00  
 > **Status**: Active / In Production  
 
 ---
@@ -19,7 +19,7 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 
 ## 🏗️ 3. Architecture & Key Files
 - `index.html`: Public-facing website, booking form, dynamic clinic settings hydrator, real-time slot availability blocker & full day closure detection
-- `deploy.json`: Safe-deploy production manifest scoping deployment (`index.html`, `admin/index.php`, `admin/update_booking.php`, `admin/dashboard_preview.html`) to `winchestertravelcentre.co.uk`
+- `deploy.json`: Safe-deploy production manifest scoping deployment (`index.html`, `mailer.php`, `admin/index.php`, `admin/update_booking.php`, `admin/dashboard_preview.html`) to `winchestertravelcentre.co.uk`
 - `admin/manifest.json`: Web App Manifest defining standalone mobile app configuration, icons, theme colors & app shortcuts
 - `admin/sw.js`: Service Worker handling PWA shell caching, offline fallback, and native push notification delivery & tap focus
 - `admin/icons/`: High-resolution application icons (192x192, 512x512, maskable 512x512, Apple Touch Icon 180x180, Favicon 32x32)
@@ -39,6 +39,22 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-11 17:32:00 - Authenticated Hostinger SMTP Configuration & Mailer Alignment
+- **Goal / Request**: Resolve Gmail Spam / `DMARC: FAIL` issues by replacing native PHP `mail()` fallback (`noreply@srv685.main-hosting.eu`) with authenticated Hostinger SMTP (`smtp.hostinger.com:465` SSL) as `info@winchestertravelcentre.co.uk`, fix `mailer.php` fallback `-f` quoting, deploy via `safe_deploy.py`, and verify live delivery.
+- **What Was Done**:
+  - Verified `db.php` remains excluded from Git (`.gitignore`) and `deploy.json`.
+  - Configured local and production `db.php` (`chmod 600` on production) with `SMTP_HOST='smtp.hostinger.com'`, `SMTP_PORT=465`, `SMTP_SECURE='ssl'`, `SMTP_USER='info@winchestertravelcentre.co.uk'`, and mailbox password (`SMTP_PASS`, kept out of Git/logs).
+  - Updated [`mailer.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/mailer.php) `send_mail_via_php_mail()` to validate `$fromEmail` via `FILTER_VALIDATE_EMAIL` and pass `"-f" . $fromEmail` without `escapeshellarg()` literal single quotes.
+  - Added `mailer.php` to [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json) and removed temporary diagnostic scripts (`check_remote_smtp.py`, `check_smtp_ports.py`, `verify_remote_email_feature.py`).
+  - Deployed via `safe_deploy.py --dry-run` and `--confirm`, verified `php -l` on remote `db.php` and `mailer.php` (0 errors), and verified live `send_system_mail()` test to `manish0319@gmail.com` returned `{"success":true,"method":"smtp","error":null}`.
+- **Files Modified**:
+  - [`mailer.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/mailer.php)
+  - [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+  - `db.php` *(gitignored, updated locally & on production with `chmod 600`)*
+
+---
 
 ### 📅 2026-12-10 11:20:00 - Compliance & WCAG 2.1 AA Accessibility Remediation (Batch 1A)
 - **Goal / Request**: Remediate P0/P1/P2 `compliance-accessibility.md` findings on `index.html` while keeping GPhC Premises Number `9013225` intact and without inventing missing registration numbers.

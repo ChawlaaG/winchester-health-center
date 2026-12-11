@@ -48,6 +48,11 @@ function send_system_mail($to, $subject, $htmlBody, $replyTo = null, $plainText 
  * Native PHP mail() with domain alignment, envelope sender, and RFC headers
  */
 function send_mail_via_php_mail($to, $subject, $htmlBody, $fromEmail, $fromName, $replyEmail) {
+    $fromEmail = trim((string)$fromEmail);
+    if (empty($fromEmail) || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+        $fromEmail = 'info@winchestertravelcentre.co.uk';
+    }
+
     // Extract domain from sender email for Message-ID
     $domain = 'winchestertravelcentre.co.uk';
     if (strpos($fromEmail, '@') !== false) {
@@ -77,7 +82,7 @@ function send_mail_via_php_mail($to, $subject, $htmlBody, $fromEmail, $fromName,
 
     $headerStr = implode("\r\n", $headers);
     // Envelope sender parameter -f ensures Hostinger/Postfix uses SPF-authorized sender
-    $extraParam = "-f" . escapeshellarg($fromEmail);
+    $extraParam = filter_var($fromEmail, FILTER_VALIDATE_EMAIL) ? "-f" . $fromEmail : "";
 
     // Track any PHP error/warning from mail()
     $prevTrackErrors = ini_get('track_errors');
