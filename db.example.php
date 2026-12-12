@@ -17,7 +17,6 @@ define('NOTIFICATION_EMAIL', 'winchestertravelcenter@gmail.com'); // Admin alert
 define('FROM_EMAIL', 'info@winchestertravelcentre.co.uk');         // Domain-aligned sender (passes SPF/DMARC)
 define('FROM_NAME', 'Winchester Travel & Health Centre');
 define('REPLY_TO_EMAIL', 'winchestertravelcenter@gmail.com');     // Patient replies route here
-define('PATIENT_PORTAL_URL', 'https://my.scripter.digital/appointment/organization/91?location_id=92');
 
 // Optional SMTP Server Settings (Leave SMTP_HOST blank to use optimized PHP mail() with -f envelope)
 define('SMTP_HOST', '');       // e.g. 'smtp.hostinger.com'

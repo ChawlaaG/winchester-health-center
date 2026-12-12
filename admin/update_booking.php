@@ -92,7 +92,6 @@ function sync_blocked_dates_json($pdo) {
 // Sends the patient an email reflecting the new status of their booking
 function send_status_update_email($email, $first_name, $service, $preferred_date, $status) {
     $from = defined('FROM_EMAIL') ? FROM_EMAIL : 'info@winchestertravelcentre.co.uk';
-    $portalUrl = defined('PATIENT_PORTAL_URL') ? PATIENT_PORTAL_URL : 'https://my.scripter.digital/appointment/organization/91?location_id=92';
     $settings = get_system_clinic_settings();
     $clinicPhone = htmlspecialchars($settings['phone_display'] ?? '01962 422 180');
     $clinicPhoneClean = htmlspecialchars($settings['phone_clean'] ?? '+441962422180');
@@ -126,32 +125,6 @@ function send_status_update_email($email, $first_name, $service, $preferred_date
     $safe_service = htmlspecialchars($service);
     $safe_date = $preferred_date ? htmlspecialchars($preferred_date) : 'To be arranged';
     $safe_name = htmlspecialchars($first_name);
-
-    $preVisitSection = '';
-    if ($status === 'Confirmed') {
-        $preVisitSection = "
-                            <div style='margin-top: 25px; margin-bottom: 25px; padding: 24px; background: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; text-align: center;'>
-                                <div style='display: inline-block; background-color: #0d9488; color: #ffffff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 14px; border-radius: 20px; margin-bottom: 12px;'>
-                                    Action Required Before Your Visit 📋
-                                </div>
-                                <h3 style='margin: 0 0 10px 0; color: #0f766e; font-size: 18px; font-weight: 700;'>
-                                    Complete Your Pre-Visit Details Online
-                                </h3>
-                                <p style='margin: 0 0 18px 0; font-size: 14px; line-height: 1.6; color: #334155;'>
-                                    Before visiting the clinic, please fill in your details on our patient portal using the link below so our clinical team can prepare for your visit:
-                                </p>
-                                <a href='{$portalUrl}' target='_blank' style='background-color: #0d9488; color: #ffffff; text-decoration: none; padding: 14px 28px; font-size: 15px; font-weight: 700; border-radius: 8px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.25);'>
-                                    Complete Pre-Visit Form &rarr;
-                                </a>
-                                <p style='margin: 14px 0 0 0; font-size: 12px; color: #64748b; word-break: break-all;'>
-                                    Or visit: <a href='{$portalUrl}' style='color: #0d9488;'>{$portalUrl}</a>
-                                </p>
-                                <div style='margin-top: 16px; padding-top: 14px; border-top: 1px dashed #99f6e4; font-size: 13px; line-height: 1.5; color: #334155; text-align: left;'>
-                                    📞 <strong>Can't complete this online or have questions?</strong><br>
-                                    If you are unable to fill out the form online or have any trouble, please call our clinic directly on <a href='tel:{$clinicPhoneClean}' style='color: #0f766e; font-weight: 700; text-decoration: none;'>{$clinicPhone}</a>. Our friendly staff will be delighted to assist you over the phone or help you in person when you arrive.
-                                </div>
-                            </div>";
-    }
 
     $body = "
 <!DOCTYPE html>
@@ -192,8 +165,6 @@ function send_status_update_email($email, $first_name, $service, $preferred_date
                                 </tr>
                             </table>
 
-                            {$preVisitSection}
-
                             <p style='font-size: 14px; line-height: 1.6; color: #64748b; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid {$copy['color']}; margin-top: 25px;'>
                                 <strong>Questions or need to make changes?</strong> Contact us at <strong>{$clinicPhone}</strong> or reply directly to this email.
                             </p>
@@ -226,7 +197,6 @@ function send_status_update_email($email, $first_name, $service, $preferred_date
 function send_reschedule_email($email, $first_name, $service, $old_date, $new_date, $reschedule_reason = null) {
     $subject = 'Your Appointment Has Been Rescheduled - Winchester Travel Centre';
     $from = defined('FROM_EMAIL') ? FROM_EMAIL : 'info@winchestertravelcentre.co.uk';
-    $portalUrl = defined('PATIENT_PORTAL_URL') ? PATIENT_PORTAL_URL : 'https://my.scripter.digital/appointment/organization/91?location_id=92';
     $settings = get_system_clinic_settings();
     $clinicPhone = htmlspecialchars($settings['phone_display'] ?? '01962 422 180');
     $clinicPhoneClean = htmlspecialchars($settings['phone_clean'] ?? '+441962422180');
@@ -312,17 +282,6 @@ function send_reschedule_email($email, $first_name, $service, $old_date, $new_da
                             </div>
 
                             {$reasonSection}
-
-                            <!-- Pre-Visit Notice -->
-                            <div style='background-color: #fafbfc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 22px;'>
-                                <h4 style='margin: 0 0 6px 0; color: #1e293b; font-size: 14px;'>📋 Complete Your Pre-Visit Details Online</h4>
-                                <p style='margin: 0 0 12px 0; font-size: 13px; line-height: 1.5; color: #64748b;'>
-                                    Before visiting our clinic, please ensure your details are submitted on our patient portal so our clinical team can prepare for your visit:
-                                </p>
-                                <a href='{$portalUrl}' target='_blank' style='background-color: #0d9488; color: #ffffff; text-decoration: none; padding: 10px 22px; font-size: 13px; font-weight: 700; border-radius: 6px; display: inline-block;'>
-                                    Complete Pre-Visit Form &rarr;
-                                </a>
-                            </div>
 
                             <!-- Change slot notice -->
                             <p style='font-size: 14px; line-height: 1.6; color: #64748b; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid #0d9488; margin-top: 20px;'>

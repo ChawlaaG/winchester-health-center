@@ -2112,7 +2112,7 @@ foreach ($uniqueServices as $legacySrv) {
             <div class="form-group-item">
               <label>Message Template</label>
               <select id="comm_template_select" class="form-select-field" onchange="applyCommTemplate(this.value)">
-                <option value="confirm">Appointment Confirmation &amp; Portal Instructions</option>
+                <option value="confirm">Appointment Confirmation</option>
                 <option value="reminder">24-Hour Visit Reminder</option>
                 <option value="prescription_ready">Prescription / Medication Ready for Collection</option>
                 <option value="followup">Post-Treatment Follow-up Check</option>
@@ -3718,7 +3718,7 @@ foreach ($uniqueServices as $legacySrv) {
       if (logContainer && logContainer.children.length === 0) {
         logContainer.innerHTML = `
           <div style="padding:6px;background:#fff;border-radius:4px;"><strong>Sent to David Baker:</strong> Appointment Confirmed for Travel Clinic... <span style="color:#0d9488;">✓</span></div>
-          <div style="padding:6px;background:#fff;border-radius:4px;"><strong>Sent to Mia Judd:</strong> Pre-visit Portal Link Dispatched... <span style="color:#0d9488;">✓</span></div>
+          <div style="padding:6px;background:#fff;border-radius:4px;"><strong>Sent to Mia Judd:</strong> Appointment Confirmation Dispatched... <span style="color:#0d9488;">✓</span></div>
         `;
       }
     }

@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-11 17:32:00  
+> **Last Updated**: 2026-12-12 23:17:00  
 > **Status**: Active / In Production  
 
 ---
@@ -15,7 +15,7 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 - **Database**: MySQL (`bookings`, `admin_users`, `clinic_settings`, `blocked_dates`, `admin_push_subscriptions`)
 - **Hosting / Deploy**: Hostinger / Apache (`.htaccess` security & compression)
 - **Email / Notifications**: RFC-compliant dual-engine mailer (`mailer.php`), custom HTML responsive templates for patient confirmations and admin alerts
-- **Integrations**: WhatsApp direct click-to-chat, Scripter Digital pre-visit patient portal, Voice AI Assistant webhook support
+- **Integrations**: Voice AI Assistant webhook support
 
 ## 🏗️ 3. Architecture & Key Files
 - `index.html`: Public-facing website, booking form, dynamic clinic settings hydrator, real-time slot availability blocker & full day closure detection
@@ -39,6 +39,25 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-12 23:17:00 - Removal of Scripter Digital Pre-Visit Portal Links & References
+- **Goal / Request**: Remove the Scripter Digital pre-visit questionnaire portal blocks from all patient confirmation and reschedule emails, clean up remaining portal UI/config references, and deploy via `safe_deploy.py`.
+- **What Was Done**:
+  - `admin/update_booking.php`: Removed `$portalUrl`, `$preVisitSection`, and `{$preVisitSection}` from `send_status_update_email()`, and removed `$portalUrl` and the `<!-- Pre-Visit Notice -->` block from `send_reschedule_email()`.
+  - `admin/index.php` & `admin/dashboard_preview.html`: Updated Communications Hub template option from `Appointment Confirmation & Portal Instructions` to `Appointment Confirmation`, and sample log entry from `Pre-visit Portal Link Dispatched...` to `Appointment Confirmation Dispatched...`.
+  - `db.example.php` & `db.php` (local and production `chmod 600`): Removed `define('PATIENT_PORTAL_URL', ...);` while keeping `db.php` excluded from Git and `deploy.json`.
+  - **Deployment & Verification**:
+    - Executed `safe_deploy.py --dry-run` and `--confirm` (backed up and uploaded 5 files to `winchestertravelcentre.co.uk`).
+    - Verified `php -l` on remote `admin/update_booking.php`, `admin/index.php`, and `db.php` (0 syntax errors) and confirmed zero matches for `scripter.digital`, `PATIENT_PORTAL_URL`, `portalUrl`, or `preVisitSection` in remote files.
+- **Files Modified**:
+  - [`admin/update_booking.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/update_booking.php)
+  - [`admin/index.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/index.php)
+  - [`admin/dashboard_preview.html`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/dashboard_preview.html)
+  - [`db.example.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/db.example.php)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+  - `db.php` *(gitignored, updated locally & on production with `chmod 600`)*
+
+---
 
 ### 📅 2026-12-11 17:32:00 - Authenticated Hostinger SMTP Configuration & Mailer Alignment
 - **Goal / Request**: Resolve Gmail Spam / `DMARC: FAIL` issues by replacing native PHP `mail()` fallback (`noreply@srv685.main-hosting.eu`) with authenticated Hostinger SMTP (`smtp.hostinger.com:465` SSL) as `info@winchestertravelcentre.co.uk`, fix `mailer.php` fallback `-f` quoting, deploy via `safe_deploy.py`, and verify live delivery.
