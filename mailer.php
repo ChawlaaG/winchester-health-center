@@ -45,12 +45,31 @@ function format_mime_address($email, $displayName = '') {
 }
 
 /**
- * Converts HTML email content into a readable plain-text alternative.
+ * Converts HTML email content into a readable plain-text alternative, preserving helpful link URLs.
  */
 function html_to_plain_text($html) {
     $text = (string)$html;
     $text = preg_replace('/<(head|style|script)\b[^>]*>.*?<\/\1>/is', '', $text);
     $text = preg_replace('/<!--.*?-->/s', '', $text);
+    $text = preg_replace_callback(
+        '/<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/is',
+        function ($m) {
+            $url = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $label = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+            if (preg_match('/^https?:\/\//i', $url)) {
+                if ($label === '' || stripos($label, $url) !== false) {
+                    return $url;
+                }
+                return "{$label} ({$url})";
+            }
+            if (stripos($url, 'tel:') === 0) {
+                $phone = substr($url, 4);
+                return ($label !== '') ? $label : $phone;
+            }
+            return $label !== '' ? $label : $url;
+        },
+        $text
+    );
     $text = preg_replace('/<br\s*\/?>/i', "\n", $text);
     $text = preg_replace('/<\/(p|div|h[1-6]|tr|table|section|article)>/i', "\n", $text);
     $text = preg_replace('/<li\b[^>]*>/i', "\n- ", $text);
@@ -156,12 +175,17 @@ function send_system_mail($to, $subject, $htmlBody, $replyTo = null, $plainText 
         : 'info@winchestertravelcentre.co.uk';
     $fromName = defined('FROM_NAME') ? FROM_NAME : 'Winchester Travel & Health Centre';
 
-    // Keep Reply-To domain-aligned (never default to free Gmail addresses)
-    $candidateReply = $replyTo ? trim((string)$replyTo) : (defined('REPLY_TO_EMAIL') ? trim((string)REPLY_TO_EMAIL) : $fromEmail);
-    if (empty($candidateReply) || !filter_var($candidateReply, FILTER_VALIDATE_EMAIL) || preg_match('/@(gmail|googlemail)\.com$/i', $candidateReply)) {
-        $replyEmail = $fromEmail;
+    // Keep Reply-To domain-aligned by default; allow explicit Reply-To when passed (e.g. owner alert replying to patient)
+    $explicitReply = $replyTo !== null ? trim((string)$replyTo) : '';
+    if ($explicitReply !== '' && filter_var($explicitReply, FILTER_VALIDATE_EMAIL)) {
+        $replyEmail = $explicitReply;
     } else {
-        $replyEmail = $candidateReply;
+        $defaultReply = defined('REPLY_TO_EMAIL') ? trim((string)REPLY_TO_EMAIL) : $fromEmail;
+        if ($defaultReply === '' || !filter_var($defaultReply, FILTER_VALIDATE_EMAIL) || preg_match('/@(gmail|googlemail)\.com$/i', $defaultReply)) {
+            $replyEmail = $fromEmail;
+        } else {
+            $replyEmail = $defaultReply;
+        }
     }
 
     // If SMTP_HOST is set, attempt socket-based SMTP first
@@ -212,9 +236,26 @@ function send_mail_via_php_mail($to, $subject, $htmlBody, $fromEmail, $fromName,
 }
 
 /**
- * Lightweight direct socket SMTP client (RFC 5321)
+ * Direct socket SMTP client (RFC 5321) with 1 transient reconnect retry on EOF/timeout
  */
 function send_mail_via_smtp($to, $subject, $htmlBody, $fromEmail, $fromName, $replyEmail, $plainText = null) {
+    $attempt = send_mail_via_smtp_attempt($to, $subject, $htmlBody, $fromEmail, $fromName, $replyEmail, $plainText);
+    if ($attempt['success'] || empty($attempt['transient'])) {
+        unset($attempt['transient']);
+        return $attempt;
+    }
+
+    error_log("[Mailer Notice] Transient SMTP error ({$attempt['error']}); retrying once...");
+    usleep(250000);
+    $retry = send_mail_via_smtp_attempt($to, $subject, $htmlBody, $fromEmail, $fromName, $replyEmail, $plainText);
+    unset($retry['transient']);
+    return $retry;
+}
+
+/**
+ * Single SMTP socket attempt with strict status checking and EOF/timeout detection
+ */
+function send_mail_via_smtp_attempt($to, $subject, $htmlBody, $fromEmail, $fromName, $replyEmail, $plainText = null) {
     $host = SMTP_HOST;
     $port = defined('SMTP_PORT') ? intval(SMTP_PORT) : 587;
     $user = defined('SMTP_USER') ? SMTP_USER : '';
@@ -226,44 +267,73 @@ function send_mail_via_smtp($to, $subject, $htmlBody, $fromEmail, $fromName, $re
     $socket = @stream_socket_client($socketPrefix . $host . ':' . $port, $errno, $errstr, $timeout);
 
     if (!$socket) {
-        return ['success' => false, 'method' => 'smtp', 'error' => "Connection failed to {$host}:{$port} - {$errstr} ({$errno})"];
+        return ['success' => false, 'method' => 'smtp', 'transient' => true, 'error' => "Connection failed to {$host}:{$port} - {$errstr} ({$errno})"];
     }
 
     stream_set_timeout($socket, $timeout);
 
-    $readResponse = function() use ($socket) {
+    $readError = null;
+    $readResponse = function() use ($socket, &$readError) {
+        $readError = null;
         $data = '';
-        while (($line = fgets($socket, 515)) !== false) {
+        while (!feof($socket)) {
+            $line = @fgets($socket, 515);
+            $meta = stream_get_meta_data($socket);
+            if (!empty($meta['timed_out'])) {
+                $readError = 'SMTP read timeout';
+                return '';
+            }
+            if ($line === false) {
+                if ($data === '') {
+                    $readError = feof($socket) ? 'SMTP connection closed prematurely (EOF)' : 'SMTP socket read error';
+                }
+                break;
+            }
             $data .= $line;
             if (strlen($line) >= 4 && $line[3] === ' ') {
                 break;
             }
-            if (strpos($line, "\n") === false) {
-                continue;
-            }
-            if (strlen($line) < 4) {
+            if (strlen($line) < 4 && strpos($line, "\n") !== false) {
                 break;
             }
         }
-        if ($data === '') {
+        if ($data === '' && $readError === null) {
             $meta = stream_get_meta_data($socket);
             if (!empty($meta['timed_out'])) {
-                return 'TIMEOUT';
+                $readError = 'SMTP read timeout';
+            } elseif (feof($socket)) {
+                $readError = 'SMTP connection closed prematurely (EOF)';
+            } else {
+                $readError = 'Empty SMTP response';
             }
         }
         return $data;
     };
 
-    $sendCommand = function($cmd) use ($socket, $readResponse) {
-        fputs($socket, $cmd . "\r\n");
+    $sendCommand = function($cmd) use ($socket, $readResponse, &$readError) {
+        if (feof($socket)) {
+            $readError = 'SMTP connection closed before write (EOF)';
+            return '';
+        }
+        $written = @fputs($socket, $cmd . "\r\n");
+        if ($written === false) {
+            $readError = 'SMTP socket write error';
+            return '';
+        }
         return $readResponse();
+    };
+
+    $fail = function($step, $res, $transient = false) use ($socket, &$readError) {
+        @fclose($socket);
+        $detail = $readError ? $readError : trim((string)$res);
+        $isTransient = $transient || ($readError !== null) || ($detail === '');
+        return ['success' => false, 'method' => 'smtp', 'transient' => $isTransient, 'error' => "{$step}: {$detail}"];
     };
 
     // Initial greeting
     $res = $readResponse();
     if (substr($res, 0, 3) !== '220') {
-        fclose($socket);
-        return ['success' => false, 'method' => 'smtp', 'error' => "Invalid greeting: {$res}"];
+        return $fail('Invalid greeting', $res, true);
     }
 
     $payload = build_mime_email_payload($fromEmail, $fromName, $to, $replyEmail, $subject, $htmlBody, $plainText, true);
@@ -271,26 +341,22 @@ function send_mail_via_smtp($to, $subject, $htmlBody, $fromEmail, $fromName, $re
 
     $res = $sendCommand("EHLO {$clientDomain}");
     if (substr($res, 0, 3) !== '250') {
-        fclose($socket);
-        return ['success' => false, 'method' => 'smtp', 'error' => "EHLO failed: {$res}"];
+        return $fail('EHLO failed', $res);
     }
 
     // STARTTLS if port 587 or tls specified
     if ($secure === 'tls' && $port !== 465) {
         $res = $sendCommand("STARTTLS");
         if (substr($res, 0, 3) !== '220') {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "STARTTLS failed: {$res}"];
+            return $fail('STARTTLS failed', $res);
         }
         $crypto = @stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
         if (!$crypto) {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "TLS negotiation failed."];
+            return $fail('TLS negotiation failed', '', true);
         }
         $res = $sendCommand("EHLO {$clientDomain}");
         if (substr($res, 0, 3) !== '250') {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "Post-TLS EHLO failed: {$res}"];
+            return $fail('Post-TLS EHLO failed', $res);
         }
     }
 
@@ -298,55 +364,49 @@ function send_mail_via_smtp($to, $subject, $htmlBody, $fromEmail, $fromName, $re
     if (!empty($user) && !empty($pass)) {
         $res = $sendCommand("AUTH LOGIN");
         if (substr($res, 0, 3) !== '334') {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "AUTH LOGIN rejected: {$res}"];
+            return $fail('AUTH LOGIN rejected', $res);
         }
         $res = $sendCommand(base64_encode($user));
         if (substr($res, 0, 3) !== '334') {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "SMTP rejected username: {$res}"];
+            return $fail('SMTP rejected username', $res);
         }
         $res = $sendCommand(base64_encode($pass));
         if (substr($res, 0, 3) !== '235') {
-            fclose($socket);
-            return ['success' => false, 'method' => 'smtp', 'error' => "SMTP authentication failed: {$res}"];
+            return $fail('SMTP authentication failed', $res);
         }
     }
 
     // MAIL FROM
     $res = $sendCommand("MAIL FROM:<{$fromEmail}>");
     if (substr($res, 0, 3) !== '250') {
-        fclose($socket);
-        return ['success' => false, 'method' => 'smtp', 'error' => "MAIL FROM rejected: {$res}"];
+        return $fail('MAIL FROM rejected', $res);
     }
 
     // RCPT TO
     $res = $sendCommand("RCPT TO:<{$to}>");
     if (substr($res, 0, 3) !== '250' && substr($res, 0, 3) !== '251') {
-        fclose($socket);
-        return ['success' => false, 'method' => 'smtp', 'error' => "RCPT TO rejected: {$res}"];
+        return $fail('RCPT TO rejected', $res);
     }
 
     // DATA
     $res = $sendCommand("DATA");
     if (substr($res, 0, 3) !== '354') {
-        fclose($socket);
-        return ['success' => false, 'method' => 'smtp', 'error' => "DATA rejected: {$res}"];
+        return $fail('DATA rejected', $res);
     }
 
     $fullMessage = $payload['headerStr'] . "\r\n\r\n" . $payload['mimeBody'];
     // Dot-stuffing per RFC 5321 Section 4.5.2
     $fullMessage = preg_replace('/^\./m', '..', $fullMessage);
 
-    fputs($socket, $fullMessage . "\r\n.\r\n");
+    @fputs($socket, $fullMessage . "\r\n.\r\n");
     $res = $readResponse();
-    $sendCommand("QUIT");
-    fclose($socket);
+    @$sendCommand("QUIT");
+    @fclose($socket);
 
     if (substr($res, 0, 3) === '250') {
         error_log("[Mailer Info] Mail successfully delivered to {$to} via SMTP [MsgID: {$payload['msgId']}]");
-        return ['success' => true, 'method' => 'smtp', 'error' => null];
+        return ['success' => true, 'method' => 'smtp', 'transient' => false, 'error' => null];
     }
 
-    return ['success' => false, 'method' => 'smtp', 'error' => "SMTP final send failed: {$res}"];
+    return ['success' => false, 'method' => 'smtp', 'transient' => ($readError !== null || trim((string)$res) === ''), 'error' => "SMTP final send failed: " . ($readError ?: trim((string)$res))];
 }

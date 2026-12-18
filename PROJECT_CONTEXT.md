@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-18 17:46:00  
+> **Last Updated**: 2026-12-18 17:48:00  
 > **Status**: Active / In Production  
 
 ---
@@ -39,6 +39,26 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-18 17:48:00 - Mailer Hardening: Plain-Text URL Preservation, SMTP Retry & Owner vs. Patient Reply-To Split
+- **Goal / Request**: Complete the mailer deliverability & protocol hardening from the Dec 18 diagnostic: preserve helpful link URLs in plain-text MIME parts, add `feof()`/`stream_get_meta_data()` socket checks with 1 transient reconnect/retry before fallback, and keep patient email `Reply-To` strictly on internal owner alerts while keeping all patient-facing emails domain-aligned (`info@winchestertravelcentre.co.uk`).
+- **What Was Done**:
+  - `mailer.php`:
+    - Updated `html_to_plain_text()` to preserve HTTP/HTTPS link URLs (`Label (URL)`) and `tel:` links cleanly alongside `strip_tags()` and `html_entity_decode()`.
+    - Split `send_mail_via_smtp()` / `send_mail_via_smtp_attempt()` with explicit `feof($socket)` and `stream_get_meta_data($socket)['timed_out']` checks at every read, strict SMTP status verification across all steps (`220`, `250`, `334`, `334`, `235`, `250`/`251`, `354`, `250`), and 1 transient reconnect retry on socket EOF/timeout before falling back to `php_mail`.
+    - Updated `send_system_mail()` so explicit `$replyTo` is honored when passed (internal owner alerts), while omitted/default `Reply-To` remains domain-aligned (`info@winchestertravelcentre.co.uk`, never defaulting to `@gmail.com`).
+  - `submit_booking.php`: Restored `$email ?: null` as `$replyTo` on the internal owner-alert email to `NOTIFICATION_EMAIL` (`winchestertravelcenter@gmail.com`) while keeping `$from` (`info@winchestertravelcentre.co.uk`) on patient confirmation emails.
+  - **Deployment & Verification**:
+    - Confirmed temp diagnostic scripts (`diag_*.py`) removed; `deploy.json` excludes `db.php`.
+    - Ran `safe_deploy.py --dry-run` and `--confirm` (backup `/home/u410477256/backups/winchestertravelcentre.co.uk_20261218_174716.tar.gz`, 6 files synced).
+    - Verified `php -l` on remote `mailer.php`, `submit_booking.php`, `admin/update_booking.php`, and `db.php` (0 syntax errors).
+    - Tested `send_system_mail()` with a realistic appointment-reschedule email to `manish0319@gmail.com` confirming `{"success":true,"method":"smtp","error":null}` and clean plain-text output.
+- **Files Modified**:
+  - [`mailer.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/mailer.php)
+  - [`submit_booking.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/submit_booking.php)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+
+---
 
 ### 📅 2026-12-18 17:46:00 - Mailer Deliverability Upgrade: Multipart/Alternative MIME, ASCII Headers & Domain-Aligned Reply-To
 - **Goal / Request**: Address MailChannels `X-MC-Relay: Junk` tagging and Junk-folder delivery by upgrading `mailer.php` to send proper `multipart/alternative` (plain-text + HTML) messages, avoid unnecessary Base64 header encoding on pure ASCII headers, remove `X-Mailer`, and align `Reply-To` to `info@winchestertravelcentre.co.uk` instead of `winchestertravelcenter@gmail.com`.

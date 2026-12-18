@@ -248,8 +248,8 @@ try {
 </body>
 </html>";
 
-        // Send email alert to clinic owner / administrator (keep Reply-To domain-aligned)
-        $adminMailResult = send_system_mail($to, $subject, $body, $from);
+        // Send email alert to clinic owner / administrator (use patient email as Reply-To on internal alert only)
+        $adminMailResult = send_system_mail($to, $subject, $body, $email ?: null);
         if (!$adminMailResult['success']) {
             error_log("[Submit Booking] Admin alert delivery failed: " . ($adminMailResult['error'] ?? 'Unknown error'));
         }
