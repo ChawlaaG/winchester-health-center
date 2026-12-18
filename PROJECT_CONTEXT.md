@@ -1,6 +1,6 @@
 # Winchester Health Centre - Context & Chronological Work Log
 
-> **Last Updated**: 2026-12-12 23:17:00  
+> **Last Updated**: 2026-12-18 17:46:00  
 > **Status**: Active / In Production  
 
 ---
@@ -19,7 +19,7 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 
 ## 🏗️ 3. Architecture & Key Files
 - `index.html`: Public-facing website, booking form, dynamic clinic settings hydrator, real-time slot availability blocker & full day closure detection
-- `deploy.json`: Safe-deploy production manifest scoping deployment (`index.html`, `mailer.php`, `admin/index.php`, `admin/update_booking.php`, `admin/dashboard_preview.html`) to `winchestertravelcentre.co.uk`
+- `deploy.json`: Safe-deploy production manifest scoping deployment (`index.html`, `mailer.php`, `submit_booking.php`, `admin/index.php`, `admin/update_booking.php`, `admin/dashboard_preview.html`) to `winchestertravelcentre.co.uk`
 - `admin/manifest.json`: Web App Manifest defining standalone mobile app configuration, icons, theme colors & app shortcuts
 - `admin/sw.js`: Service Worker handling PWA shell caching, offline fallback, and native push notification delivery & tap focus
 - `admin/icons/`: High-resolution application icons (192x192, 512x512, maskable 512x512, Apple Touch Icon 180x180, Favicon 32x32)
@@ -39,6 +39,34 @@ Winchester Travel & Health Centre is a private healthcare and travel clinic webs
 ---
 
 ## 🕒 4. Chronological Work Log (Latest on Top)
+
+### 📅 2026-12-18 17:46:00 - Mailer Deliverability Upgrade: Multipart/Alternative MIME, ASCII Headers & Domain-Aligned Reply-To
+- **Goal / Request**: Address MailChannels `X-MC-Relay: Junk` tagging and Junk-folder delivery by upgrading `mailer.php` to send proper `multipart/alternative` (plain-text + HTML) messages, avoid unnecessary Base64 header encoding on pure ASCII headers, remove `X-Mailer`, and align `Reply-To` to `info@winchestertravelcentre.co.uk` instead of `winchestertravelcenter@gmail.com`.
+- **What Was Done**:
+  - Verified remote `db.php` (`chmod 600`) retains valid Hostinger SMTP settings (`smtp.hostinger.com:465` SSL as `info@winchestertravelcentre.co.uk`) and inspected Hostinger logs (`error_log_winchestertravelcentre_co_uk`, `mail.log`).
+  - `mailer.php`:
+    - Added `html_to_plain_text()` and `build_mime_email_payload()` to emit RFC 2046 `multipart/alternative` emails with `quoted-printable` `text/plain` + `text/html` parts, unique boundary, CRLF endings, and RFC 5321 dot-stuffing.
+    - Added `encode_mime_header()` and `format_mime_address()` so pure ASCII `From:` display names and `Subject:` lines remain unencoded.
+    - Removed custom `X-Mailer` (and `X-Priority`) headers.
+    - Domain-aligned `Reply-To` to `FROM_EMAIL` (`info@winchestertravelcentre.co.uk`) whenever empty/invalid or matching `@gmail.com`/`@googlemail.com`.
+    - Fixed `AUTH LOGIN` / socket timeout handling and aligned `EHLO` to `winchestertravelcentre.co.uk` in `send_mail_via_smtp()`.
+  - `submit_booking.php`, `admin/update_booking.php`, `db.example.php`, and local/remote `db.php`:
+    - Set `REPLY_TO_EMAIL` to `info@winchestertravelcentre.co.uk` and passed `$from` (`info@winchestertravelcentre.co.uk`) cleanly as `$replyTo` on booking, status, and reschedule emails.
+  - `deploy.json`: Added `submit_booking.php` alongside `mailer.php` and `admin/update_booking.php`.
+  - **Deployment & Verification**:
+    - Executed `safe_deploy.py --dry-run` and `--confirm` (backed up and synced 6 files to `winchestertravelcentre.co.uk`).
+    - Verified `php -l` on remote `mailer.php`, `submit_booking.php`, `admin/update_booking.php`, and `db.php` (0 syntax errors).
+    - Sent a live booking-confirmation style test email via `send_system_mail()` to `manish0319@gmail.com` returning `{"success":true,"method":"smtp","error":null}`.
+- **Files Modified**:
+  - [`mailer.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/mailer.php)
+  - [`submit_booking.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/submit_booking.php)
+  - [`admin/update_booking.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/admin/update_booking.php)
+  - [`db.example.php`](file:///f:/Client%20Projects/Winchester%20Health%20Center/db.example.php)
+  - [`deploy.json`](file:///f:/Client%20Projects/Winchester%20Health%20Center/deploy.json)
+  - [`PROJECT_CONTEXT.md`](file:///f:/Client%20Projects/Winchester%20Health%20Center/PROJECT_CONTEXT.md)
+  - `db.php` *(gitignored, updated locally & on production with `chmod 600`)*
+
+---
 
 ### 📅 2026-12-12 23:17:00 - Removal of Scripter Digital Pre-Visit Portal Links & References
 - **Goal / Request**: Remove the Scripter Digital pre-visit questionnaire portal blocks from all patient confirmation and reschedule emails, clean up remaining portal UI/config references, and deploy via `safe_deploy.py`.

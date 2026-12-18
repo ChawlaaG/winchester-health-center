@@ -185,7 +185,7 @@ function send_status_update_email($email, $first_name, $service, $preferred_date
 </body>
 </html>";
 
-    $res = send_system_mail($email, $copy['subject'], $body);
+    $res = send_system_mail($email, $copy['subject'], $body, $from);
     if (!$res['success']) {
         error_log("[Status Update Mail] Failed sending status email to {$email}: " . ($res['error'] ?? 'Unknown error'));
     }
@@ -307,7 +307,7 @@ function send_reschedule_email($email, $first_name, $service, $old_date, $new_da
 </body>
 </html>";
 
-    $res = send_system_mail($email, $subject, $body);
+    $res = send_system_mail($email, $subject, $body, $from);
     if (!$res['success']) {
         error_log("[Reschedule Mail] Failed sending reschedule email to {$email}: " . ($res['error'] ?? 'Unknown error'));
         return false;

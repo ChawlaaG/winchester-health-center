@@ -248,8 +248,8 @@ try {
 </body>
 </html>";
 
-        // Send email alert to clinic owner / administrator
-        $adminMailResult = send_system_mail($to, $subject, $body, $email ?: null);
+        // Send email alert to clinic owner / administrator (keep Reply-To domain-aligned)
+        $adminMailResult = send_system_mail($to, $subject, $body, $from);
         if (!$adminMailResult['success']) {
             error_log("[Submit Booking] Admin alert delivery failed: " . ($adminMailResult['error'] ?? 'Unknown error'));
         }
@@ -328,7 +328,7 @@ try {
 </body>
 </html>";
             
-            $patientMailResult = send_system_mail($email, $patientSubject, $patientBody);
+            $patientMailResult = send_system_mail($email, $patientSubject, $patientBody, $from);
             if (!$patientMailResult['success']) {
                 error_log("[Submit Booking] Patient confirmation to {$email} failed: " . ($patientMailResult['error'] ?? 'Unknown error'));
             }
